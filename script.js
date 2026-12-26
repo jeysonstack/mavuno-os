@@ -64,17 +64,20 @@ function changeQty(id,delta){const item=cart.get(id);if(!item)return;item.quanti
 function openCart(){$("cart-panel").classList.add("open");$("cart-panel").setAttribute("aria-hidden","false");$("cart-overlay").hidden=false;document.body.classList.add("cart-open")}
 function closeCart(){$("cart-panel").classList.remove("open");$("cart-panel").setAttribute("aria-hidden","true");$("cart-overlay").hidden=true;document.body.classList.remove("cart-open")}
 $("cart-open").addEventListener("click",openCart);$("cart-close").addEventListener("click",closeCart);$("cart-overlay").addEventListener("click",closeCart);
-$("checkout").addEventListener("click",()=>{
-  const lines=[...cart.values()].map(({product,quantity})=>`• ${product.name}: ${quantity} ${product.unit || "unit"}`);
-  if(!lines.length)return;
-  const orderType=$("order-type").value;
-  const name=$("customer-name").value.trim();
-  const phone=$("customer-phone").value.trim();
-  const location=$("customer-location").value.trim();
-  const date=$("delivery-date").value;
+$("checkout").addEventListener("click",async()=>{
+  const entries=[...cart.values()]; if(!entries.length)return;
+  const orderType=$("order-type").value, name=$("customer-name").value.trim(), phone=$("customer-phone").value.trim(), location=$("customer-location").value.trim(), date=$("delivery-date").value, paymentMethod=$("payment-method").value;
   if(!name||!phone||!location){alert("Please enter your name, phone number and delivery location.");return}
-  const message="Hello Mavuno Highlands, I would like to place a "+orderType+" order enquiry:\n"+lines.join("\n")+"\nName / business: "+name+"\nPhone: "+phone+"\nDelivery location: "+location+"\nPreferred delivery date: "+(date||"To be agreed")+"\nPlease confirm availability, pack contents (if applicable), final pricing and delivery cost. I understand payment is after confirmation.";
-  window.open(whatsappUrl(message),"_blank","noopener");
+  const config=window.MAVUNO_SUPABASE_CONFIG;
+  if(!config?.url||!config?.anonKey){alert("Ordering is temporarily unavailable. Please contact Mavuno.");return}
+  const button=$("checkout");button.disabled=true;button.textContent="Submitting order…";
+  try{
+    const response=await fetch(config.url+"/functions/v1/mavuno-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({customerName:name,customerPhone:phone,customerType:orderType,deliveryAddress:location,requestedDeliveryDate:date,paymentMethod,items:entries.map(({product,quantity})=>({type:"product",id:String(product.id),quantity}))})});
+    const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"We couldn't submit your order.");
+    alert("Thank you! Your order "+result.orderReference+" has been received. "+result.message);
+    cart.clear();renderCart();closeCart();$("customer-name").value="";$("customer-phone").value="";$("customer-location").value="";
+  }catch(error){alert(error.message||"We couldn't submit your order. Please try again.")}
+  finally{button.disabled=false;button.innerHTML='Place order <span>→</span>'}
 });
 $("contact-whatsapp").href=whatsappUrl("Hello Mavuno Highlands, I'd like to make an enquiry.");
 $("year").textContent=new Date().getFullYear();
