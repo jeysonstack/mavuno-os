@@ -34,7 +34,7 @@ begin
       add constraint mh_web_orders_delivery_distance_nonnegative
       check (delivery_distance_km is null or delivery_distance_km >= 0);
   end if;
-end $;
+end $$;
 
 -- Cover foreign-key lookups identified by the Supabase performance advisor.
 create index if not exists idx_mh_order_items_order_id on public.mh_order_items(order_id);
