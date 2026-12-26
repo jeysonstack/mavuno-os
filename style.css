@@ -18,3 +18,5 @@
 @media(max-width:520px){.packs-grid{grid-template-columns:1fr}.pack-card{min-height:190px}}
 
 .tracking-section{background:#f3f1e9}.tracking-form{display:grid;gap:10px;max-width:520px;margin:28px auto 0}.tracking-form label{font-size:11px;font-weight:700;color:#536158}.tracking-form input{width:100%;padding:13px;border:1px solid #d8d4c8;background:#fff;font:inherit}.tracking-result{font-size:13px;line-height:1.8;min-height:24px;color:#183c2b}.cart-disclaimer{font-size:10px;line-height:1.5;color:#69736d}
+
+.pack-price{font-size:11px;font-weight:700;color:#a88a54;margin:0 0 12px}.featured .pack-price{color:#e0c98e}.live-indicator select{margin-left:8px;padding:5px;border:1px solid #d8d4c8;background:#fff;color:#183c2b;font:inherit;font-size:10px}
