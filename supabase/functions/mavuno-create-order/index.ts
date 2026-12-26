@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { calculateDeliveryFee } from "../_shared/delivery-fee.js";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -86,6 +87,38 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Road-distance pricing is calculated server-side only. Without a configured route
+    // provider, origin, or customer pin, keep the fee pending for a manual quote.
+    let deliveryDistanceKm: number | null = null;
+    let deliveryFee: number | null = null;
+    let deliveryQuoteStatus = "manual_quote";
+    const routeApiKey = Deno.env.get("OPENROUTESERVICE_API_KEY");
+    const originLatitude = Number(Deno.env.get("MAVUNO_ORIGIN_LATITUDE"));
+    const originLongitude = Number(Deno.env.get("MAVUNO_ORIGIN_LONGITUDE"));
+    if (latitude !== null && longitude !== null && routeApiKey &&
+        Number.isFinite(originLatitude) && originLatitude >= -90 && originLatitude <= 90 &&
+        Number.isFinite(originLongitude) && originLongitude >= -180 && originLongitude <= 180) {
+      try {
+        const routeResponse = await fetch("https://api.openrouteservice.org/v2/directions/driving-car", {
+          method: "POST",
+          headers: { "Authorization": routeApiKey, "Content-Type": "application/json" },
+          body: JSON.stringify({ coordinates: [[originLongitude, originLatitude], [longitude, latitude]], instructions: false }),
+          signal: AbortSignal.timeout(8000)
+        });
+        if (routeResponse.ok) {
+          const routeData = await routeResponse.json();
+          const distanceMeters = Number(routeData?.features?.[0]?.properties?.summary?.distance);
+          if (Number.isFinite(distanceMeters) && distanceMeters >= 0) {
+            deliveryDistanceKm = Math.round((distanceMeters / 1000) * 100) / 100;
+            deliveryFee = calculateDeliveryFee(deliveryDistanceKm);
+            deliveryQuoteStatus = "calculated";
+          }
+        }
+      } catch {
+        // Route provider failures must not block order requests; staff can quote manually.
+      }
+    }
+
     const orderReference = "MH-" + new Date().toISOString().slice(0,10).replaceAll("-","") + "-" + crypto.randomUUID().slice(0,6).toUpperCase();
     const { data: order, error: orderError } = await supabase.from("mh_web_orders").insert({
       organization_id: org.id,
@@ -103,8 +136,9 @@ Deno.serve(async (req) => {
       requested_delivery_date: requestedDate,
       notes: notes || null,
       subtotal: allPriced ? Math.round(subtotal * 100) / 100 : null,
-      delivery_fee: null,
-      total_amount: null
+      delivery_distance_km: deliveryDistanceKm,
+      delivery_fee: deliveryFee,
+      total_amount: allPriced && deliveryFee !== null ? Math.round((subtotal + deliveryFee) * 100) / 100 : null
     }).select("id,order_reference,status").single();
     if (orderError || !order) return reply({ error: "We couldn't save your order. Please try again." }, 500);
 
@@ -118,7 +152,14 @@ Deno.serve(async (req) => {
       success: true,
       orderReference: order.order_reference,
       status: order.status,
-      message: "Your pay-after-delivery preference is saved. Mavuno will confirm availability, pricing and delivery details."
+      subtotal: allPriced ? Math.round(subtotal * 100) / 100 : null,
+      deliveryDistanceKm,
+      deliveryFee,
+      deliveryQuoteStatus,
+      totalAmount: allPriced && deliveryFee !== null ? Math.round((subtotal + deliveryFee) * 100) / 100 : null,
+      message: deliveryQuoteStatus === "calculated" && allPriced
+        ? "Your order is received. Delivery is calculated from road distance, and payment is due after delivery."
+        : "Your order request is received. Mavuno will confirm any missing product prices and/or delivery fee before fulfilment."
     }, 201);
   } catch (_error) {
     return reply({ error: "We couldn't process your order. Please check your details and try again." }, 400);
