@@ -36,7 +36,8 @@ Deno.serve(async (req) => {
     if (!/^[+0-9()\s-]{7,24}$/.test(customerPhone)) return reply({ error: "Please enter a valid phone number." }, 400);
     if (deliveryAddress.length < 5) return reply({ error: "Please enter a delivery location." }, 400);
     if (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) return reply({ error: "Please enter a valid email address." }, 400);
-    if (requestedDate && !/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)) return reply({ error: "Please choose a valid delivery date." }, 400);
+    const parsedDeliveryDate = requestedDate ? new Date(requestedDate + "T00:00:00Z") : null;
+    if (!requestedDate || !/^\d{4}-\d{2}-\d{2}$/.test(requestedDate) || !parsedDeliveryDate || Number.isNaN(parsedDeliveryDate.getTime()) || parsedDeliveryDate.toISOString().slice(0, 10) !== requestedDate || requestedDate < new Date().toISOString().slice(0, 10)) return reply({ error: "Please choose a valid delivery date that is today or later." }, 400);
     if ((latitude === null) !== (longitude === null) || (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)) || (longitude !== null && (!Number.isFinite(longitude) || longitude < -180 || longitude > 180))) return reply({ error: "The delivery map pin is invalid. Please share your location again." }, 400);
     if (!items.length || items.length > 30) return reply({ error: "Add between 1 and 30 items to your basket." }, 400);
     if (payload.website) return reply({ error: "Unable to process this request." }, 400);
