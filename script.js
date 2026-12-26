@@ -63,12 +63,17 @@ function renderProducts(products) {
     return `<article class="product-card">
       <div class="product-image-wrap"><img src="${image}" alt="${safe(p.name)}" loading="lazy"><span class="product-tag">MAVUNO SELECTION</span></div>
       <div class="product-info"><h3>${safe(p.name)}</h3><p>${descriptions[index % descriptions.length]}</p>
-      <div class="product-meta"><span>${price}</span><button class="add-button" data-add="${safe(key)}">Add to basket +</button></div></div>
+      <div class="product-meta"><span>${price}</span><button class="add-button" data-add="${safe(key)}">${selectedPrice == null ? "Enquire on WhatsApp" : "Add to basket +"}</button></div></div>
     </article>`;
   }).join("");
   grid.querySelectorAll("[data-add]").forEach(button => button.addEventListener("click", () => {
     const product = visibleProducts.find(p => String(p.id) === button.dataset.add);
     if (!product) return;
+    const availablePrice = cataloguePriceType === "Wholesale" ? product.wholesalePrice : product.price;
+    if (availablePrice == null || Number(availablePrice) <= 0) {
+      window.open(whatsappUrl("Hello Mavuno Highlands, please confirm the " + product.name + " price for " + cataloguePriceType.toLowerCase() + " orders."), "_blank", "noopener");
+      return;
+    }
     const current = cart.get(String(product.id));
     cart.set(String(product.id), {product, quantity:(current?.quantity || 0)+1,type:"product"});
     renderCart(); openCart();
@@ -95,7 +100,10 @@ function closeCart(){$("cart-panel").classList.remove("open");$("cart-panel").se
 $("cart-open").addEventListener("click",openCart);$("cart-close").addEventListener("click",closeCart);$("cart-overlay").addEventListener("click",closeCart);
 $("checkout").addEventListener("click",async()=>{
   const entries=[...cart.values()]; if(!entries.length)return;
-  const orderType=$("order-type").value, name=$("customer-name").value.trim(), phone=$("customer-phone").value.trim(), location=$("customer-location").value.trim(), date=$("delivery-date").value, paymentMethod=$("payment-method").value, deliveryInstructions=$("delivery-instructions").value.trim(), lat=window.MAVUNO_DELIVERY_PIN?.lat??null, lng=window.MAVUNO_DELIVERY_PIN?.lng??null;
+  const orderType=$("order-type").value;
+  const unavailable=entries.find(({product,type})=>{const amount=type==="pack"?(orderType==="Wholesale"?product.wholesale_price:product.price):(orderType==="Wholesale"?product.wholesalePrice:product.price);return amount==null||Number(amount)<=0});
+  if(unavailable){alert("The price for "+unavailable.product.name+" has not been confirmed yet. Please enquire with Mavuno before placing this order.");return}
+  const name=$("customer-name").value.trim(), phone=$("customer-phone").value.trim(), location=$("customer-location").value.trim(), date=$("delivery-date").value, paymentMethod=$("payment-method").value, deliveryInstructions=$("delivery-instructions").value.trim(), lat=window.MAVUNO_DELIVERY_PIN?.lat??null, lng=window.MAVUNO_DELIVERY_PIN?.lng??null;
   if(!name||!phone||!location){alert("Please enter your name, phone number and delivery location.");return}
   const config=window.MAVUNO_SUPABASE_CONFIG;
   if(!config?.url||!config?.anonKey){alert("Ordering is temporarily unavailable. Please contact Mavuno.");return}
@@ -155,6 +163,8 @@ async function loadProducts(){
       document.querySelectorAll("[data-pack]").forEach(button=>button.addEventListener("click",()=>{
         const pack=packs.find(p=>p.name.toLowerCase().replace(" pack","")===button.dataset.pack.toLowerCase());
         if(!pack){window.open(whatsappUrl("Hello Mavuno Highlands, I would like to enquire about the "+button.dataset.pack+" produce pack."),"_blank","noopener");return}
+        const packPrice=cataloguePriceType==="Wholesale"?pack.wholesale_price:pack.price;
+        if(packPrice==null||Number(packPrice)<=0){window.open(whatsappUrl("Hello Mavuno Highlands, please confirm the "+pack.name+" price for "+cataloguePriceType.toLowerCase()+" orders."),"_blank","noopener");return}
         const key="pack:"+pack.id,current=cart.get(key);
         cart.set(key,{product:{...pack,unit:"pack"},quantity:(current?.quantity||0)+1,type:"pack"});
         renderCart();openCart();
