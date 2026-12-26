@@ -1,25 +1,28 @@
-# Secure backend setup (Supabase)
+# Mavuno Highlands — Supabase setup and security
 
-The dashboard's current records are browser-local. The secure backend is being prepared separately; do not use the local-only dashboard for confidential/live records yet.
+The live Mavuno Highlands project is already connected to Supabase. The operations dashboard uses the `mh_*` tables and Supabase Auth. The older `schema.sql` prototype has been marked as legacy; **do not run it against the live project**.
 
-## 1. Create the Supabase project
-1. Visit https://supabase.com/dashboard and create a project.
-2. Choose a strong database password and keep it private.
-3. In Project Settings → API, copy the Project URL and the public anon/publishable key.
+## Current live configuration
+- Supabase project: `earsrcqdgvrmhuakemfb`
+- Customer website configuration uses the public publishable key in `supabase-config.js`.
+- The service-role key is used only inside Supabase Edge Functions and must never be committed to GitHub or sent to a browser.
+- Row Level Security is enabled on the public application tables. Organization membership policies protect staff data; active product and pack catalogue rows are public.
+- Public order creation and order tracking run through the `mavuno-create-order` and `mavuno-track-order` Edge Functions.
 
-## 2. Create the database
-1. Open SQL Editor in your Supabase project.
-2. Open this repository's `supabase/schema.sql`.
-3. Paste the complete SQL into the editor and run it.
-4. Confirm the tables appear in Table Editor.
+## Delivery data
+The live database stores customer latitude/longitude and delivery instructions on website orders. The `mh_delivery_settings` table stores the dispatch origin and fee rules. The Mavuno dispatch origin is QMM5+WG2, Gitaru (-1.215241, 36.658775), with 6 km free and KSh 30 per additional started road kilometre.
 
-The schema creates organizations, staff memberships, products, suppliers, purchases, orders and order items. Row Level Security is enabled. Users can only read data for organizations where they are members; manager/owner roles control edits and staff membership changes.
+Road distance is currently verified manually in Maps and entered by a manager in the dashboard. Automatic routing requires a routing provider and an API credential; do not substitute straight-line distance for road distance.
 
-## 3. Configure the website
-Create `supabase-config.js` from `supabase-config.example.js` and enter the Project URL and public anon/publishable key. This browser key is not a secret; the database's RLS policies are the security boundary. Never put a service_role/secret key in GitHub or browser code.
+## Required owner actions before wider launch
+1. In Supabase Authentication → Sign In / Providers → Email, confirm email confirmation is enabled and set a strong minimum password length. Leaked-password protection is available on Supabase Pro and above; if the project is on Free, the warning cannot be cleared with a code change.
+2. Configure database backups and confirm recovery access.
+3. Review who can create accounts and who can invite staff.
+4. Test sign-in, owner onboarding, staff role restrictions and account recovery.
+5. Confirm the website's GitHub Pages publishing setting and test the live URL from a phone.
 
-## 4. Before staff use
-Authentication provider settings, email confirmation, owner onboarding and invitation workflow must be configured and tested. The dashboard UI still needs to be connected to these tables before it can be considered a live shared system. Do not migrate operational data or invite staff until that integration and security testing is complete.
-
-## Data protection
-Use a unique strong password, enable email confirmation, restrict who can invite staff, and configure backups. Do not commit real credentials to the repository.
+## Security rules
+- Never expose a service-role/secret key in frontend code.
+- Keep Row Level Security enabled on all exposed application tables.
+- Use unique passwords and enable MFA on GitHub and Supabase owner accounts where available.
+- Only mark an M-Pesa payment as paid after checking the actual business transaction. Pay-after-delivery remains available.
