@@ -18,14 +18,30 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-        with:
-          ref: main
-      - name: Prepare public website
+      - name: Download website source through GitHub API
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           mkdir -p _site
-          cp index.html script.js style.css admin.html admin.js admin.css supabase-config.js "Mavuno Highlands Fresh Produce Badge.png" _site/
+          files=(
+            "index.html"
+            "script.js"
+            "style.css"
+            "admin.html"
+            "admin.js"
+            "admin.css"
+            "supabase-config.js"
+            "Mavuno Highlands Fresh Produce Badge.png"
+          )
+          for path in "${files[@]}"; do
+            encoded_path="${path// /%20}"
+            curl --fail --silent --show-error \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/${encoded_path}?ref=main" \
+              | jq -r '.content' | base64 --decode > "_site/${path##*/}"
+          done
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website artifact
