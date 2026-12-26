@@ -1,0 +1,17 @@
+# Mavuno website Edge Function configuration
+
+The checkout function calculates the delivery fee only from a road route. It never uses straight-line distance.
+
+To enable automatic quotes, configure these server-side Supabase Edge Function secrets:
+
+- `OPENROUTESERVICE_API_KEY`: an OpenRouteService API key.
+- `MAVUNO_ORIGIN_LATITUDE`: the dispatch point latitude.
+- `MAVUNO_ORIGIN_LONGITUDE`: the dispatch point longitude.
+
+The fee rule is KSh 0 for the first 6 road kilometres, then KSh 30 for each additional road kilometre. The shared calculator rounds the resulting fee to two decimal places.
+
+If the route service, origin coordinates, or customer map pin is unavailable, checkout still accepts the order request and stores the delivery fee as pending for a manual quote. It does not substitute straight-line distance.
+
+Product and pack prices are read from the database at checkout. Missing prices are not guessed; the order remains a request for Mavuno to confirm the price before fulfilment.
+
+The public checkout and tracking functions intentionally keep JWT verification disabled because customers do not need accounts. They must therefore retain strict server-side input validation and must never return privileged keys.
