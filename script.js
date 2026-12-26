@@ -137,7 +137,7 @@ $("track-form")?.addEventListener("submit",async event=>{
   try{
     const response=await fetch(config.url+"/functions/v1/mavuno-track-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({reference,phone})});
     const result=await response.json();if(!response.ok)throw new Error(result.error||"We couldn't find that order.");
-    resultBox.innerHTML='<div class="track-card"><strong>'+safe(result.orderReference)+'</strong><span>Order status: '+safe(result.status)+'</span><span>Payment: '+safe(result.paymentStatus||"Awaiting confirmation")+'</span><span>Delivery: '+safe(result.deliveryStatus||"Pending")+'</span><span>Requested date: '+safe(result.requestedDeliveryDate||"To be confirmed")+'</span></div>';
+    resultBox.innerHTML='<div class="track-card"><strong>'+safe(result.orderReference)+'</strong><span>Order status: '+safe(result.status)+'</span><span>Payment: '+safe(result.paymentStatus||"Awaiting confirmation")+'</span><span>Delivery: '+safe(result.deliveryStatus||"Pending")+'</span><span>Requested date: '+safe(result.requestedDeliveryDate||"To be confirmed")+'</span><span>Road distance: '+(result.deliveryDistanceKm==null?"To be confirmed":safe(Number(result.deliveryDistanceKm).toFixed(2)+" km"))+'</span><span>Delivery fee: '+(result.deliveryFee==null?"Pending manual quote":"KES "+safe(Number(result.deliveryFee).toLocaleString("en-KE")))+'</span></div>';
   }catch(error){resultBox.textContent=error.message||"Unable to check this order right now."}
   finally{button.disabled=false;button.textContent="Check order status →"}
 });
