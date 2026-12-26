@@ -134,7 +134,7 @@ $("checkout").addEventListener("click",async()=>{
     cart.clear();renderCart();closeCart();window.MAVUNO_DELIVERY_PIN=null;
     window.location.href=whatsappUrl(submittedMessage);
   }catch(error){alert(error.message||"We couldn't submit your order. Please try again.")}
-  finally{button.disabled=false;button.innerHTML='Place order <span>→</span>'}
+  finally{button.disabled=false;button.innerHTML='Send order to WhatsApp <span>→</span>'}
 });
 $("contact-whatsapp").href=whatsappUrl("Hello Mavuno Highlands, I'd like to make an enquiry.");
 $("year").textContent=new Date().getFullYear();
