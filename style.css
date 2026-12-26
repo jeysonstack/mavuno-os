@@ -57,3 +57,19 @@
  .checkout-button{width:100%;min-height:50px}
  .category-pages a{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 }
+
+/* Category-first catalogue navigation */
+.category-pages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:28px 0 12px}
+.category-choice{min-height:112px;padding:22px 20px;background:#fbfaf6;border:1px solid #deddd3;display:flex;flex-direction:column;justify-content:center;gap:8px;transition:background .2s,transform .2s,border-color .2s}
+.category-choice:hover{background:#183d2e;color:white;border-color:#183d2e;transform:translateY(-3px)}
+.category-choice strong{font:500 23px "Playfair Display",serif;color:var(--forest)}
+.category-choice span{font-size:10px;color:#777c72}
+.category-choice:hover strong,.category-choice:hover span{color:white}
+body[data-category="All"] .product-grid,body[data-category="All"] .catalogue-foot{display:none}
+body[data-category="Fruits"] main>section:not(.produce-section),
+body[data-category="Vegetables"] main>section:not(.produce-section){display:none}
+body[data-category="Fruits"] .packs-section,body[data-category="Vegetables"] .packs-section{display:none}
+body[data-category="Packs"] main>section:not(.packs-section){display:none}
+body[data-category="Packs"] .packs-section{display:block}
+body[data-category="Packs"] .packs-section .section-heading{margin-bottom:20px}
+@media(max-width:650px){.category-pages{grid-template-columns:1fr;gap:10px}.category-choice{min-height:82px;padding:16px 18px}.category-choice strong{font-size:21px}}
