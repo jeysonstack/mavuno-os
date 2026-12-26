@@ -7,8 +7,9 @@ Deno.serve(async(req)=>{
  try{
   const body=await req.json();
   const reference=typeof body.reference==="string"?body.reference.trim().toUpperCase().slice(0,40):"";
-  const phone=typeof body.phone==="string"?body.phone.trim().replace(/[\s()-]/g,"").slice(0,24):"";
-  if(!/^MH-\d{8}-[A-F0-9]{6}$/.test(reference)||!/^\+?\d{7,18}$/.test(phone))return reply({error:"Enter the order reference and phone number used at checkout."},400);
+  const phone=typeof body.phone==="string"?body.phone.trim().slice(0,24):"";
+  const normalizePhone=(value:string)=>{let digits=value.replace(/\D/g,"");if(digits.startsWith("0"))digits="254"+digits.slice(1);else if((digits.startsWith("7")||digits.startsWith("1"))&&digits.length===9)digits="254"+digits;return digits;};
+  if(!/^MH-\d{8}-[A-F0-9]{6}$/.test(reference)||!/^[+0-9()\s-]{7,24}$/.test(phone)||normalizePhone(phone).length<9)return reply({error:"Enter the order reference and phone number used at checkout."},400);
   const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if(!url||!key)return reply({error:"Order tracking is temporarily unavailable."},503);
   const db=createClient(url,key,{auth:{persistSession:false}});
