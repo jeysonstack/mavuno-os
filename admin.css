@@ -2,3 +2,5 @@
 .muted{color:var(--muted);font-size:13px;line-height:1.6}.account-actions{display:flex;align-items:center;gap:10px}.auth-panel{max-width:720px;margin:6vh auto}.auth-panel h2,#org-setup h2{font:bold 27px Georgia,serif;color:var(--green);margin:0 0 10px}.auth-panel form{margin-top:20px}.auth-panel .notice{margin-top:20px}button:disabled{opacity:.55;cursor:wait}[hidden]{display:none!important}
 .order-status{max-width:170px;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--green);font:inherit;font-size:11px}
 .order-status:disabled{opacity:.7;background:#f3f1eb}
+
+.price-edit{width:112px;max-width:100%;padding:8px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:12px;background:#fff;color:var(--dark)}.save-prices{white-space:nowrap;padding:8px 10px}
