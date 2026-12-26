@@ -118,7 +118,7 @@ $("checkout").addEventListener("click",async()=>{
 $("contact-whatsapp").href=whatsappUrl("Hello Mavuno Highlands, I'd like to make an enquiry.");
 const deliveryDateInput=$("delivery-date");
 if(deliveryDateInput)deliveryDateInput.min=new Date().toISOString().slice(0,10);
-$("customer-location")?.addEventListener("input",()=>{customerPin=null;});\n$("customer-location")?.addEventListener("input",()=>{customerPin=null;});
+$("customer-location")?.addEventListener("input",()=>{customerPin=null;});
 $("use-location")?.addEventListener("click",()=>{
   const status=$("location-status");
   if(!navigator.geolocation){status.textContent="Location sharing is not available in this browser. Please type your address.";return}
