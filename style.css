@@ -66,10 +66,10 @@
 .category-choice span{font-size:10px;color:#777c72}
 .category-choice:hover strong,.category-choice:hover span{color:white}
 body[data-category="All"] .product-grid,body[data-category="All"] .catalogue-foot{display:none}
-body[data-category="Fruits"] main>section:not(.produce-section),
-body[data-category="Vegetables"] main>section:not(.produce-section){display:none}
+body[data-category="Fruits"] .packs-section,
+body[data-category="Vegetables"] .packs-section { display:none; }
 body[data-category="Fruits"] .packs-section,body[data-category="Vegetables"] .packs-section{display:none}
-body[data-category="Packs"] main>section:not(.packs-section){display:none}
+body[data-category="Packs"] .produce-section { display:none; }
 body[data-category="Packs"] .packs-section{display:block}
 body[data-category="Packs"] .packs-section .section-heading{margin-bottom:20px}
 @media(max-width:650px){.category-pages{grid-template-columns:1fr;gap:10px}.category-choice{min-height:82px;padding:16px 18px}.category-choice strong{font-size:21px}}
@@ -109,7 +109,7 @@ body[data-category="Fruits"] .packs-section,
 body[data-category="Vegetables"] .packs-section { display: none; }
 body[data-category="Fruits"] .produce-section .category-pages,
 body[data-category="Vegetables"] .produce-section .category-pages { display: grid; }
-body[data-category="Packs"] main>section:not(.packs-section) { display: none; }
+body[data-category="Packs"] .produce-section { display:none; }
 body[data-category="Packs"] .produce-section .category-pages { display: none; }
 body[data-category="Packs"] .packs-section .category-pages { display: grid; }
 
