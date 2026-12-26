@@ -63,7 +63,7 @@ function renderProducts(products) {
     return `<article class="product-card">
       <div class="product-image-wrap"><img src="${image}" alt="${safe(p.name)}" loading="lazy"><span class="product-tag">MAVUNO SELECTION</span></div>
       <div class="product-info"><h3>${safe(p.name)}</h3><p>${descriptions[index % descriptions.length]}</p>
-      <div class="product-meta"><span>${price}</span><button class="add-button" data-add="${safe(key)}">Add to basket +</button></div></div>
+      <div class="product-meta"><span>${price}</span><button type="button" class="add-button" data-add="${safe(key)}">Add to basket +</button></div></div>
     </article>`;
   }).join("");
   grid.querySelectorAll("[data-add]").forEach(button => button.addEventListener("click", () => {
@@ -181,10 +181,9 @@ async function loadProducts(){
       updatePackPrices();
       document.querySelectorAll("[data-pack]").forEach(button=>button.addEventListener("click",()=>{
         const pack=packs.find(p=>p.name.toLowerCase().replace(" pack","")===button.dataset.pack.toLowerCase());
-        if(!pack){window.open(whatsappUrl("Hello Mavuno Highlands, I would like to enquire about the "+button.dataset.pack+" produce pack."),"_blank","noopener");return}
-        const packPrice=cataloguePriceType==="Wholesale"?pack.wholesale_price:pack.price;
-        const key="pack:"+pack.id,current=cart.get(key);
-        cart.set(key,{product:{...pack,unit:"pack"},quantity:(current?.quantity||0)+1,type:"pack"});
+        const selectedPack=pack||{id:"enquiry-"+slug(button.dataset.pack),name:button.dataset.pack+" Pack",unit:"pack",price:null,wholesale_price:null};
+        const key="pack:"+selectedPack.id,current=cart.get(key);
+        cart.set(key,{product:{...selectedPack,unit:"pack"},quantity:(current?.quantity||0)+1,type:"pack"});
         renderCart();
         button.textContent="Added ✓";button.disabled=true;
         setTimeout(()=>{button.textContent="Add to basket +";button.disabled=false;},900);
@@ -194,7 +193,12 @@ async function loadProducts(){
   }
   renderProducts(FALLBACK_PRODUCTS);
   document.querySelectorAll("[data-pack]").forEach(button=>button.addEventListener("click",()=>{
-    window.open(whatsappUrl("Hello Mavuno Highlands, I would like to enquire about the "+button.dataset.pack+" produce pack."),"_blank","noopener");
+    const pack={id:"enquiry-"+slug(button.dataset.pack),name:button.dataset.pack+" Pack",unit:"pack",price:null,wholesale_price:null};
+    const key="pack:"+pack.id,current=cart.get(key);
+    cart.set(key,{product:pack,quantity:(current?.quantity||0)+1,type:"pack"});
+    renderCart();
+    button.textContent="Added ✓";button.disabled=true;
+    setTimeout(()=>{button.textContent="Add "+button.dataset.pack+" pack +";button.disabled=false;},900);
   }));
 }
 renderCart();
