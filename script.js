@@ -63,20 +63,18 @@ function renderProducts(products) {
     return `<article class="product-card">
       <div class="product-image-wrap"><img src="${image}" alt="${safe(p.name)}" loading="lazy"><span class="product-tag">MAVUNO SELECTION</span></div>
       <div class="product-info"><h3>${safe(p.name)}</h3><p>${descriptions[index % descriptions.length]}</p>
-      <div class="product-meta"><span>${price}</span><button class="add-button" data-add="${safe(key)}">${selectedPrice == null ? "Enquire on WhatsApp" : "Add to basket +"}</button></div></div>
+      <div class="product-meta"><span>${price}</span><button class="add-button" data-add="${safe(key)}">Add to basket +</button></div></div>
     </article>`;
   }).join("");
   grid.querySelectorAll("[data-add]").forEach(button => button.addEventListener("click", () => {
     const product = visibleProducts.find(p => String(p.id) === button.dataset.add);
     if (!product) return;
-    const availablePrice = cataloguePriceType === "Wholesale" ? product.wholesalePrice : product.price;
-    if (availablePrice == null || Number(availablePrice) <= 0) {
-      window.open(whatsappUrl("Hello Mavuno Highlands, please confirm the " + product.name + " price for " + cataloguePriceType.toLowerCase() + " orders."), "_blank", "noopener");
-      return;
-    }
     const current = cart.get(String(product.id));
     cart.set(String(product.id), {product, quantity:(current?.quantity || 0)+1,type:"product"});
-    renderCart(); openCart();
+    renderCart();
+    button.textContent = "Added ✓";
+    button.disabled = true;
+    setTimeout(() => { button.textContent = "Add to basket +"; button.disabled = false; }, 900);
   }));
 }
 function cartItemPrice(product,type,orderType) {
@@ -118,18 +116,23 @@ $("cart-open").addEventListener("click",openCart);$("cart-close").addEventListen
 $("checkout").addEventListener("click",async()=>{
   const entries=[...cart.values()]; if(!entries.length)return;
   const orderType=$("order-type").value;
-  const unavailable=entries.find(({product,type})=>{const amount=type==="pack"?(orderType==="Wholesale"?product.wholesale_price:product.price):(orderType==="Wholesale"?product.wholesalePrice:product.price);return amount==null||Number(amount)<=0});
-  if(unavailable){alert("The price for "+unavailable.product.name+" has not been confirmed yet. Please enquire with Mavuno before placing this order.");return}
+  const pricedEntries=entries.map(({product,quantity,type})=>({product,quantity,type,unitPrice:cartItemPrice(product,type,orderType)}));
+  const unavailable=pricedEntries.some(item=>item.unitPrice==null);
   const name=$("customer-name").value.trim(), phone=$("customer-phone").value.trim(), location=$("customer-location").value.trim(), date=$("delivery-date").value, paymentMethod=$("payment-method").value, deliveryInstructions=$("delivery-instructions").value.trim(), lat=window.MAVUNO_DELIVERY_PIN?.lat??null, lng=window.MAVUNO_DELIVERY_PIN?.lng??null;
   if(!name||!phone||!location){alert("Please enter your name, phone number and delivery location.");return}
+  const itemLines=pricedEntries.map(item=>"- "+item.product.name+" × "+item.quantity+(item.unitPrice==null?" (price to confirm)":" — KSh "+(item.unitPrice*item.quantity).toLocaleString("en-KE"))).join("\n");
+  const total=pricedEntries.every(item=>item.unitPrice!=null)?pricedEntries.reduce((sum,item)=>sum+item.unitPrice*item.quantity,0):null;
+  const orderMessage=["Hello Mavuno Highlands, I'd like to place this order:","", "Order type: "+orderType,itemLines,"","Subtotal: "+(total==null?"Please confirm prices":"KSh "+total.toLocaleString("en-KE")),"Customer: "+name,"Phone: "+phone,"Delivery location: "+location,date?"Preferred delivery date: "+date:"",deliveryInstructions?"Delivery instructions: "+deliveryInstructions:"",lat!=null&&lng!=null?"Map pin: https://maps.google.com/?q="+lat+","+lng:"","Payment: "+paymentMethod,"Delivery fee: Please confirm using the agreed road-distance rate."].filter(Boolean).join("\n");
+  if(unavailable){window.location.href=whatsappUrl(orderMessage);return}
   const config=window.MAVUNO_SUPABASE_CONFIG;
   if(!config?.url||!config?.anonKey){alert("Ordering is temporarily unavailable. Please contact Mavuno.");return}
   const button=$("checkout");button.disabled=true;button.textContent="Submitting order…";
   try{
     const response=await fetch(config.url+"/functions/v1/mavuno-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({customerName:name,customerPhone:phone,customerType:orderType,deliveryAddress:location,deliveryInstructions,deliveryLatitude:lat,deliveryLongitude:lng,requestedDeliveryDate:date,paymentMethod,items:entries.map(({product,quantity,type})=>({type:type||"product",id:String(product.id),quantity}))})});
     const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"We couldn't submit your order.");
-    alert("Thank you! Your order "+result.orderReference+" has been received. "+result.message);
-    cart.clear();renderCart();closeCart();window.MAVUNO_DELIVERY_PIN=null;$("customer-name").value="";$("customer-phone").value="";$("customer-location").value="";$("delivery-instructions").value="";$("delivery-coordinates").textContent="You can enter an address or share your GPS pin.";
+    const submittedMessage=orderMessage+"\n\nOrder reference: "+result.orderReference+"\nYour order has been recorded. Please confirm the delivery fee and any final details.";
+    cart.clear();renderCart();closeCart();window.MAVUNO_DELIVERY_PIN=null;
+    window.location.href=whatsappUrl(submittedMessage);
   }catch(error){alert(error.message||"We couldn't submit your order. Please try again.")}
   finally{button.disabled=false;button.innerHTML='Place order <span>→</span>'}
 });
@@ -181,10 +184,11 @@ async function loadProducts(){
         const pack=packs.find(p=>p.name.toLowerCase().replace(" pack","")===button.dataset.pack.toLowerCase());
         if(!pack){window.open(whatsappUrl("Hello Mavuno Highlands, I would like to enquire about the "+button.dataset.pack+" produce pack."),"_blank","noopener");return}
         const packPrice=cataloguePriceType==="Wholesale"?pack.wholesale_price:pack.price;
-        if(packPrice==null||Number(packPrice)<=0){window.open(whatsappUrl("Hello Mavuno Highlands, please confirm the "+pack.name+" price for "+cataloguePriceType.toLowerCase()+" orders."),"_blank","noopener");return}
         const key="pack:"+pack.id,current=cart.get(key);
         cart.set(key,{product:{...pack,unit:"pack"},quantity:(current?.quantity||0)+1,type:"pack"});
-        renderCart();openCart();
+        renderCart();
+        button.textContent="Added ✓";button.disabled=true;
+        setTimeout(()=>{button.textContent="Add to basket +";button.disabled=false;},900);
       }));
       return;
     }catch(error){console.warn("Live Mavuno catalogue unavailable.",error.message)}
