@@ -117,7 +117,8 @@ $("checkout").addEventListener("click",async()=>{
 });
 $("contact-whatsapp").href=whatsappUrl("Hello Mavuno Highlands, I'd like to make an enquiry.");
 const deliveryDateInput=$("delivery-date");
-if(deliveryDateInput)deliveryDateInput.min=new Date().toISOString().slice(0,10);
+const kenyaToday=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Nairobi",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+if(deliveryDateInput)deliveryDateInput.min=kenyaToday();
 $("customer-location")?.addEventListener("input",()=>{customerPin=null;});
 $("use-location")?.addEventListener("click",()=>{
   const status=$("location-status");
