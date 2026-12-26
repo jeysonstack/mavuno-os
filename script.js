@@ -123,7 +123,6 @@ $("checkout").addEventListener("click",async()=>{
   const itemLines=pricedEntries.map(item=>"- "+item.product.name+" × "+item.quantity+(item.unitPrice==null?" (price to confirm)":" — KSh "+(item.unitPrice*item.quantity).toLocaleString("en-KE"))).join("\n");
   const total=pricedEntries.every(item=>item.unitPrice!=null)?pricedEntries.reduce((sum,item)=>sum+item.unitPrice*item.quantity,0):null;
   const orderMessage=["Hello Mavuno Highlands, I'd like to place this order:","", "Order type: "+orderType,itemLines,"","Subtotal: "+(total==null?"Please confirm prices":"KSh "+total.toLocaleString("en-KE")),"Customer: "+name,"Phone: "+phone,"Delivery location: "+location,date?"Preferred delivery date: "+date:"",deliveryInstructions?"Delivery instructions: "+deliveryInstructions:"",lat!=null&&lng!=null?"Map pin: https://maps.google.com/?q="+lat+","+lng:"","Payment: "+paymentMethod,"Delivery fee: Please confirm using the agreed road-distance rate."].filter(Boolean).join("\n");
-  if(unavailable){window.location.href=whatsappUrl(orderMessage);return}
   const config=window.MAVUNO_SUPABASE_CONFIG;
   if(!config?.url||!config?.anonKey){alert("Ordering is temporarily unavailable. Please contact Mavuno.");return}
   const button=$("checkout");button.disabled=true;button.textContent="Submitting order…";
