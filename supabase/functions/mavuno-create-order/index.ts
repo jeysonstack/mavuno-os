@@ -1,7 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://jeysonstack.github.io",
+  "Vary": "Origin",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json"
@@ -24,7 +25,7 @@ Deno.serve(async (req) => {
     const customerPhone = clean(payload.customerPhone, 24);
     const customerEmail = clean(payload.customerEmail, 180);
     const customerType = payload.customerType === "Wholesale" ? "Wholesale" : "Retail";
-    const paymentMethod = payload.paymentMethod === "M-Pesa" ? "M-Pesa" : "Pay on delivery";
+    const paymentMethod = "Pay on delivery";
     const deliveryAddress = clean(payload.deliveryAddress, 350);
     const deliveryInstructions = clean(payload.deliveryInstructions, 350);
     const deliveryLatitude = payload.deliveryLatitude == null ? null : Number(payload.deliveryLatitude);
@@ -119,7 +120,7 @@ Deno.serve(async (req) => {
       success: true,
       orderReference: order.order_reference,
       status: order.status,
-      message: paymentMethod === "M-Pesa" ? "Mavuno will confirm availability and the final total, then arrange your M-Pesa payment request. No payment has been taken yet." : "Your pay-after-delivery preference is saved. Mavuno will confirm availability, pricing and delivery details."
+      message: "Your pay-after-delivery preference is saved. Mavuno will confirm availability, pricing and delivery details."
     }, 201);
   } catch (_error) {
     return reply({ error: "We couldn't process your order. Please check your details and try again." }, 400);
