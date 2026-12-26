@@ -125,11 +125,27 @@ async function loadProducts(){
   }
   renderProducts(FALLBACK_PRODUCTS);
 }
-document.querySelectorAll("[data-pack]").forEach(button=>button.addEventListener("click",()=>{
+$("packs-grid")?.addEventListener("click",event=>{
+  const button=event.target.closest("[data-pack]");
+  if(!button)return;
   const pack=button.dataset.pack;
   const message="Hello Mavuno Highlands, I would like to enquire about the "+pack+" produce pack. Please share its current contents, price and delivery options.";
   window.open(whatsappUrl(message),"_blank","noopener");
-}));
+});
+async function loadPacks(){
+  const config=window.MAVUNO_SUPABASE_CONFIG;
+  if(!window.supabase?.createClient||!config?.url||!config?.anonKey)return;
+  try{
+    const client=window.supabase.createClient(config.url,config.anonKey);
+    const {data,error}=await client.from("mh_packs").select("id,name,description,price,wholesale_price,wholesale_min_quantity,is_active,sort_order").eq("is_active",true).order("sort_order");
+    if(error)throw error;
+    $("packs-grid").innerHTML=(data||[]).map((pack,index)=>{
+      const chosen=priceMode==="Wholesale"?pack.wholesale_price:pack.price;
+      const price=chosen==null?"Price on enquiry":"KES "+Number(chosen).toLocaleString("en-KE");
+      return '<article class="pack-card '+(index===3?"featured":"")+'"><span class="pack-number">0'+(index+1)+'</span><h3>'+safe(pack.name.replace(" Pack",""))+'</h3><p>'+safe(pack.description||"A fresh Mavuno produce selection.")+'</p><strong class="pack-price">'+price+'</strong><button class="add-button" data-pack="'+safe(pack.name.replace(" Pack",""))+'">Enquire about this pack ↗</button></article>';
+    }).join("");
+  }catch(error){console.warn("Mavuno Packs could not be loaded.",error.message)}
+}
 $("category-pages")?.querySelectorAll("[data-category]").forEach(button => button.addEventListener("click", () => {
   activeCategory = button.dataset.category;
   $("category-pages").querySelectorAll("[data-category]").forEach(item => item.classList.toggle("active", item === button));
@@ -139,5 +155,6 @@ $("price-mode")?.addEventListener("change", event => {
   priceMode = event.target.value;
   $("order-type").value = priceMode;
   renderProducts(activeProducts);
+  loadPacks();
 });
-renderCart();loadProducts();
+renderCart();loadProducts();loadPacks();
