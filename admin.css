@@ -2,3 +2,5 @@
 .muted{color:var(--muted);font-size:13px;line-height:1.6}.account-actions{display:flex;align-items:center;gap:10px}.auth-panel{max-width:720px;margin:6vh auto}.auth-panel h2,#org-setup h2{font:bold 27px Georgia,serif;color:var(--green);margin:0 0 10px}.auth-panel form{margin-top:20px}.auth-panel .notice{margin-top:20px}button:disabled{opacity:.55;cursor:wait}[hidden]{display:none!important}
 .order-status{max-width:170px;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--green);font:inherit;font-size:11px}
 .order-status:disabled{opacity:.7;background:#f3f1eb}
+
+.inline-price{width:95px;max-width:100%;padding:6px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:12px}.tracking-section{background:#f3f1e9}.tracking-form{display:grid;gap:9px;max-width:520px;margin-top:30px}.tracking-form input{padding:12px;border:1px solid #d8d4c8;background:white;font:inherit}.tracking-result{font-size:13px;line-height:1.7;min-height:20px}
