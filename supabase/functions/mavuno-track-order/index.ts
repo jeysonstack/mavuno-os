@@ -26,6 +26,12 @@ Deno.serve(async(req)=>{
   const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if(!url||!key)return reply({error:"Order tracking is temporarily unavailable."},503,origin);
   const db=createClient(url,key,{auth:{persistSession:false}});
+  const sourceIp=req.headers.get("cf-connecting-ip")||req.headers.get("x-forwarded-for")?.split(",")[0].trim()||"unknown";
+  const rateDigest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("mavuno-track:"+sourceIp));
+  const rateKey=Array.from(new Uint8Array(rateDigest),byte=>byte.toString(16).padStart(2,"0")).join("");
+  const {data:rateAllowed,error:rateError}=await db.rpc("consume_mh_public_api_rate_limit",{p_key:rateKey,p_limit:25,p_window_seconds:600});
+  if(rateError)return reply({error:"Order tracking is temporarily unavailable."},503,origin);
+  if(!rateAllowed)return reply({error:"Too many tracking attempts. Please wait a few minutes and try again."},429,origin);
   const {data,error}=await db.from("mh_web_orders").select("order_reference,customer_phone,status,payment_status,delivery_status,requested_delivery_date,delivery_date,total_amount,delivery_fee,delivery_distance_km").eq("order_reference",reference).maybeSingle();
   if(error||!data||normalizePhone(data.customer_phone)!==normalizePhone(phone))return reply({error:"No matching order was found."},404,origin);
   return reply({orderReference:data.order_reference,status:data.status,paymentStatus:data.payment_status,deliveryStatus:data.delivery_status,requestedDeliveryDate:data.requested_delivery_date,deliveryDate:data.delivery_date,totalAmount:data.total_amount,deliveryFee:data.delivery_fee,deliveryDistanceKm:data.delivery_distance_km,deliveryQuoteStatus:data.delivery_fee==null?"manual_quote":"calculated"},200,origin);
