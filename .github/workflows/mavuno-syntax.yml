@@ -1,0 +1,20 @@
+name: Mavuno JavaScript syntax
+on:
+  push:
+    branches:
+      - mavuno-implementation
+  pull_request:
+    branches:
+      - mavuno-implementation
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check customer website scripts
+        run: |
+          node --check script.js
+          node --check admin.js
