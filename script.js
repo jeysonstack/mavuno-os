@@ -1,4 +1,4 @@
-const WHATSAPP_NUMBER = ""; // Add Mavuno's verified WhatsApp number in international format, e.g. 2547XXXXXXXX.
+const WHATSAPP_NUMBER = "254181992382"; // Mavuno Highlands customer enquiries.
 const PRODUCT_IMAGES = {
   potatoes: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=900&q=85",
   cabbages: "https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?auto=format&fit=crop&w=900&q=85",
@@ -14,6 +14,7 @@ const FALLBACK_PRODUCTS = [
   {id:"avocados",name:"Avocados",unit:"piece",price:null}
 ];
 const cart = new Map();
+let activeProducts = [];
 const $ = id => document.getElementById(id);
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug = value => String(value || "").toLowerCase().replace(/[^a-z]/g,"");
@@ -22,11 +23,12 @@ const whatsappUrl = message => {
   return /^254\d{9}$/.test(WHATSAPP_NUMBER) ? `https://wa.me/${WHATSAPP_NUMBER}?text=${text}` : `https://wa.me/?text=${text}`;
 };
 function renderProducts(products) {
+  activeProducts = products;
   const grid = $("product-grid");
   if (!products.length) { grid.innerHTML = '<div class="loading-card">Our produce selection is being refreshed. Please contact our team.</div>'; return; }
   grid.innerHTML = products.map((p, index) => {
     const key = String(p.id);
-    const image = PRODUCT_IMAGES[slug(p.name)] || PRODUCT_IMAGES[slug(p.name.split(" ")[0])] || PRODUCT_IMAGES.potatoes;
+    const image = PRODUCT_IMAGES[slug(p.name)] || PRODUCT_IMAGES[slug(p.name.split(" ")[0])] || "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=85";
     const descriptions = ["Carefully selected produce for everyday meals and business kitchens.","Freshly sourced and selected with quality in mind.","A versatile kitchen staple, brought to you with care.","A fresh highland favourite for homes and businesses.","Selected produce for your table and kitchen."];
     const price = p.price == null ? "Price on enquiry" : `KES ${Number(p.price).toLocaleString("en-KE")}/${safe(p.unit || "unit")}`;
     return `<article class="product-card">
@@ -65,7 +67,13 @@ $("cart-open").addEventListener("click",openCart);$("cart-close").addEventListen
 $("checkout").addEventListener("click",()=>{
   const lines=[...cart.values()].map(({product,quantity})=>`• ${product.name}: ${quantity} ${product.unit || "unit"}`);
   if(!lines.length)return;
-  const message="Hello Mavuno Highlands, I would like to enquire about this order:\n"+lines.join("\n")+"\nPlease confirm availability, pricing and delivery options.";
+  const orderType=$("order-type").value;
+  const name=$("customer-name").value.trim();
+  const phone=$("customer-phone").value.trim();
+  const location=$("customer-location").value.trim();
+  const date=$("delivery-date").value;
+  if(!name||!phone||!location){alert("Please enter your name, phone number and delivery location.");return}
+  const message="Hello Mavuno Highlands, I would like to place a "+orderType+" order enquiry:\n"+lines.join("\n")+"\nName / business: "+name+"\nPhone: "+phone+"\nDelivery location: "+location+"\nPreferred delivery date: "+(date||"To be agreed")+"\nPlease confirm availability, pack contents (if applicable), final pricing and delivery cost. I understand payment is after confirmation.";
   window.open(whatsappUrl(message),"_blank","noopener");
 });
 $("contact-whatsapp").href=whatsappUrl("Hello Mavuno Highlands, I'd like to make an enquiry.");
@@ -77,12 +85,17 @@ async function loadProducts(){
   if(window.supabase?.createClient && config?.url && config?.anonKey){
     try{
       const client=window.supabase.createClient(config.url,config.anonKey);
-      const {data,error}=await client.from("products").select("id,name,unit,price").order("id");
+      const {data,error}=await client.from("mh_products").select("id,name,unit,selling_price").eq("is_active",true).order("name");
       if(error)throw error;
-      renderProducts((data||[]).map(p=>({...p,unit:p.unit||"kg"})));
+      renderProducts((data||[]).map(p=>({id:p.id,name:p.name,unit:p.unit||"kg",price:p.selling_price})));
       return;
     }catch(error){console.warn("Live product catalogue unavailable; showing the verified starter selection.",error.message)}
   }
   renderProducts(FALLBACK_PRODUCTS);
 }
+document.querySelectorAll("[data-pack]").forEach(button=>button.addEventListener("click",()=>{
+  const pack=button.dataset.pack;
+  const message="Hello Mavuno Highlands, I would like to enquire about the "+pack+" produce pack. Please share its current contents, price and delivery options.";
+  window.open(whatsappUrl(message),"_blank","noopener");
+}));
 renderCart();loadProducts();
