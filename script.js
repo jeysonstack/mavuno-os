@@ -109,6 +109,18 @@ $("checkout").addEventListener("click",async()=>{
   finally{button.disabled=false;button.innerHTML='Place order <span>→</span>'}
 });
 $("contact-whatsapp").href=whatsappUrl("Hello Mavuno Highlands, I'd like to make an enquiry.");
+$("track-form")?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const reference=$("track-reference").value.trim().toUpperCase(),phone=$("track-phone").value.trim(),config=window.MAVUNO_SUPABASE_CONFIG,button=$("track-submit"),resultBox=$("track-result");
+  if(!config?.url||!config?.anonKey){resultBox.textContent="Order tracking is temporarily unavailable. Please contact Mavuno.";return}
+  button.disabled=true;button.textContent="Checking…";resultBox.textContent="";
+  try{
+    const response=await fetch(config.url+"/functions/v1/mavuno-track-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({reference,phone})});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||"We couldn't find that order.");
+    resultBox.innerHTML='<div class="track-card"><strong>'+safe(result.orderReference)+'</strong><span>Order status: '+safe(result.status)+'</span><span>Payment: '+safe(result.paymentStatus||"Awaiting confirmation")+'</span><span>Delivery: '+safe(result.deliveryStatus||"Pending")+'</span><span>Requested date: '+safe(result.requestedDeliveryDate||"To be confirmed")+'</span></div>';
+  }catch(error){resultBox.textContent=error.message||"Unable to check this order right now."}
+  finally{button.disabled=false;button.textContent="Check order status →"}
+});
 $("year").textContent=new Date().getFullYear();
 $("menu-toggle").addEventListener("click",()=>{const nav=$("main-nav"),open=nav.classList.toggle("open");$("menu-toggle").setAttribute("aria-expanded",String(open));$("menu-toggle").textContent=open?"×":"☰"});
 $("main-nav").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{$("main-nav").classList.remove("open");$("menu-toggle").setAttribute("aria-expanded","false");$("menu-toggle").textContent="☰"}));
