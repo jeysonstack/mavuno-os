@@ -73,3 +73,43 @@ body[data-category="Packs"] main>section:not(.packs-section){display:none}
 body[data-category="Packs"] .packs-section{display:block}
 body[data-category="Packs"] .packs-section .section-heading{margin-bottom:20px}
 @media(max-width:650px){.category-pages{grid-template-columns:1fr;gap:10px}.category-choice{min-height:82px;padding:16px 18px}.category-choice strong{font-size:21px}}
+
+/* Desktop refinement and focused category navigation */
+@media (min-width: 901px) {
+  .site-header { padding-inline: clamp(24px, 5vw, 88px); gap: 22px; }
+  .main-nav { gap: clamp(12px, 1.6vw, 25px); }
+  .main-nav a { font-size: 11px; white-space: nowrap; }
+  .section-pad { padding: clamp(76px, 7.5vw, 118px) clamp(32px, 8vw, 136px); }
+  .hero-content { margin-left: clamp(72px, 10vw, 170px); max-width: 680px; }
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+  .product-image-wrap { height: clamp(210px, 19vw, 285px); }
+  .product-info { padding: 22px 22px 24px; }
+  .packs-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .category-pages { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .category-choice { min-height: 132px; padding: 24px; }
+}
+@media (min-width: 1400px) {
+  .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .site-header { padding-inline: max(5vw, calc((100vw - 1500px) / 2)); }
+}
+@media (min-width: 651px) and (max-width: 900px) {
+  .site-header { padding-inline: 4%; }
+  .main-nav { gap: 14px; }
+  .main-nav a { font-size: 10px; }
+  .section-pad { padding: 76px 6%; }
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .category-pages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Show one clear shopping destination at a time. */
+body[data-category="All"] main>section:not(.produce-section) { display: none; }
+body[data-category="All"] .produce-section .filter-row,
+body[data-category="All"] .produce-section .product-grid,
+body[data-category="All"] .produce-section .catalogue-foot { display: none; }
+body[data-category="All"] .packs-section .category-pages { display: none; }
+body[data-category="Fruits"] .packs-section,
+body[data-category="Vegetables"] .packs-section { display: none; }
+body[data-category="Fruits"] .produce-section .category-pages,
+body[data-category="Vegetables"] .produce-section .category-pages { display: grid; }
+body[data-category="Packs"] main>section:not(.packs-section) { display: none; }
+body[data-category="Packs"] .produce-section .category-pages { display: none; }
+body[data-category="Packs"] .packs-section .category-pages { display: grid; }
