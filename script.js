@@ -102,7 +102,7 @@ $("checkout").addEventListener("click",async()=>{
     const response=await fetch(config.url+"/functions/v1/mavuno-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({customerName:name,customerPhone:phone,customerType:orderType,deliveryAddress:location,deliveryInstructions,deliveryLatitude:lat,deliveryLongitude:lng,requestedDeliveryDate:date,paymentMethod,items:entries.map(({product,quantity,type})=>({type:type||"product",id:String(product.id),quantity}))})});
     const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"We couldn't submit your order.");
     alert("Thank you! Your order "+result.orderReference+" has been received. "+result.message);
-    cart.clear();renderCart();closeCart();$("customer-name").value="";$("customer-phone").value="";$("customer-location").value="";
+    cart.clear();renderCart();closeCart();window.MAVUNO_DELIVERY_PIN=null;$("customer-name").value="";$("customer-phone").value="";$("customer-location").value="";$("delivery-instructions").value="";$("delivery-coordinates").textContent="You can enter an address or share your GPS pin.";
   }catch(error){alert(error.message||"We couldn't submit your order. Please try again.")}
   finally{button.disabled=false;button.innerHTML='Place order <span>→</span>'}
 });
@@ -137,7 +137,7 @@ async function loadProducts(){
     try{
       const client=window.supabase.createClient(config.url,config.anonKey);
       const results=await Promise.all([
-        client.from("mh_products").select("id,name,unit,selling_price,retail_price").eq("is_active",true).order("name"),
+        client.from("mh_products").select("id,name,unit,selling_price,retail_price,wholesale_price").eq("is_active",true).order("name"),
         client.from("mh_packs").select("id,name,price,wholesale_price,wholesale_min_quantity").eq("is_active",true).order("sort_order")
       ]);
       if(results[0].error)throw results[0].error;
