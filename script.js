@@ -139,7 +139,20 @@ $("checkout").addEventListener("click",async()=>{
 $("contact-whatsapp").href=whatsappUrl("Hello Mavuno Highlands, I'd like to make an enquiry.");
 $("year").textContent=new Date().getFullYear();
 $("menu-toggle").addEventListener("click",()=>{const nav=$("main-nav"),open=nav.classList.toggle("open");$("menu-toggle").setAttribute("aria-expanded",String(open));$("menu-toggle").textContent=open?"×":"☰"});
-$("main-nav").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{$("main-nav").classList.remove("open");$("menu-toggle").setAttribute("aria-expanded","false");$("menu-toggle").textContent="☰"}));
+$("main-nav").querySelectorAll("a[href^='#']").forEach(a=>a.addEventListener("click",event=>{
+  const targetId=a.getAttribute("href");
+  const target=document.querySelector(targetId);
+  $("main-nav").classList.remove("open");
+  $("menu-toggle").setAttribute("aria-expanded","false");
+  $("menu-toggle").textContent="☰";
+  if(!target)return;
+  // Leave category-only shopping mode before navigating to a full page section.
+  document.body.removeAttribute("data-category");
+  target.style.removeProperty("display");
+  if(location.hash!==targetId)history.pushState(null,"",targetId);
+  event.preventDefault();
+  target.scrollIntoView({behavior:"smooth",block:"start"});
+}));
 window.MAVUNO_DELIVERY_PIN=null;
 $("get-location")?.addEventListener("click",()=>{
   const note=$("delivery-coordinates");
