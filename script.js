@@ -38,6 +38,7 @@ const FALLBACK_PRODUCTS = [
 const cart = new Map();
 let activeProducts = [];
 let cataloguePriceType = "Retail";
+const categoryFilter = new URLSearchParams(window.location.search).get("category") || "All";
 const $ = id => document.getElementById(id);
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug = value => String(value || "").toLowerCase().replace(/[^a-z]/g,"");
@@ -47,9 +48,10 @@ const whatsappUrl = message => {
 };
 function renderProducts(products) {
   activeProducts = products;
+  const visibleProducts = categoryFilter.toLowerCase()==="all" ? products : products.filter(p=>String(p.category||"").toLowerCase()===categoryFilter.toLowerCase());
   const grid = $("product-grid");
-  if (!products.length) { grid.innerHTML = '<div class="loading-card">Our produce selection is being refreshed. Please contact our team.</div>'; return; }
-  grid.innerHTML = products.map((p, index) => {
+  if (!visibleProducts.length) { grid.innerHTML = '<div class="loading-card">Our produce selection is being refreshed. Please contact our team.</div>'; return; }
+  grid.innerHTML = visibleProducts.map((p, index) => {
     const key = String(p.id);
     const productName = slug(p.name);
     const aliases = { avocado:"avocados", greenpeas:"peas", pea:"peas", potato:"potatoes", cabbage:"cabbages", carrot:"carrots", tomato:"tomatoes", onion:"onions", banana:"bananas", mango:"mangoes", orange:"oranges", lemon:"lemons", pineapple:"pineapples", watermelon:"watermelons", cucumber:"cucumbers", broccoli:"broccoli", cauliflower:"cauliflower", pepper:"capsicum", greenpepper:"capsicum", bellpepper:"capsicum", sweetpotato:"sweetpotatoes", pawpaw:"pawpaw", papaya:"pawpaw", passionfruits:"passionfruit", aubergine:"eggplant", brinjal:"eggplant", lettuce:"lettuce", spinach:"spinach", sukumawiki:"kale" };
@@ -65,7 +67,7 @@ function renderProducts(products) {
     </article>`;
   }).join("");
   grid.querySelectorAll("[data-add]").forEach(button => button.addEventListener("click", () => {
-    const product = products.find(p => String(p.id) === button.dataset.add);
+    const product = visibleProducts.find(p => String(p.id) === button.dataset.add);
     if (!product) return;
     const current = cart.get(String(product.id));
     cart.set(String(product.id), {product, quantity:(current?.quantity || 0)+1,type:"product"});
@@ -137,7 +139,7 @@ async function loadProducts(){
     try{
       const client=window.supabase.createClient(config.url,config.anonKey);
       const results=await Promise.all([
-        client.from("mh_products").select("id,name,unit,selling_price,retail_price,wholesale_price").eq("is_active",true).order("name"),
+        client.from("mh_products").select("id,name,unit,category,selling_price,retail_price,wholesale_price").eq("is_active",true).order("name"),
         client.from("mh_packs").select("id,name,price,wholesale_price,wholesale_min_quantity").eq("is_active",true).order("sort_order")
       ]);
       if(results[0].error)throw results[0].error;
@@ -148,7 +150,7 @@ async function loadProducts(){
       const priceToggle=$("catalogue-price-type");
       if(priceToggle){priceToggle.value=cataloguePriceType;priceToggle.onchange=()=>{cataloguePriceType=priceToggle.value;renderProducts(activeProducts);updatePackPrices()}}
       $("order-type").onchange=()=>{cataloguePriceType=$("order-type").value;if(priceToggle)priceToggle.value=cataloguePriceType;renderProducts(activeProducts);updatePackPrices()};
-      renderProducts(products.map(p=>({id:p.id,name:p.name,unit:p.unit||"kg",price:p.retail_price??p.selling_price,wholesalePrice:p.wholesale_price})));
+      renderProducts(products.map(p=>({id:p.id,name:p.name,unit:p.unit||"kg",category:p.category,price:p.retail_price??p.selling_price,wholesalePrice:p.wholesale_price})));
       updatePackPrices();
       document.querySelectorAll("[data-pack]").forEach(button=>button.addEventListener("click",()=>{
         const pack=packs.find(p=>p.name.toLowerCase().replace(" pack","")===button.dataset.pack.toLowerCase());
