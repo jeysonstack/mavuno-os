@@ -101,7 +101,6 @@ body[data-category="Packs"] .packs-section .section-heading{margin-bottom:20px}
   .category-pages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Show one clear shopping destination at a time. */
-body[data-category="All"] main>section:not(.produce-section) { display: none; }
 body[data-category="All"] .produce-section .filter-row,
 body[data-category="All"] .produce-section .product-grid,
 body[data-category="All"] .produce-section .catalogue-foot { display: none; }
@@ -146,3 +145,9 @@ body[data-category="Vegetables"] .category-choice.category-back .category-copy s
  .category-choice { min-height:210px; }
  .category-choice .category-copy { left:19px; bottom:18px; }
 }
+
+/* Restore the complete landing page while keeping category-first shopping. */
+body[data-category="All"] .packs-section { display:none; }
+body[data-category="All"] .produce-section .filter-row,
+body[data-category="All"] .produce-section .product-grid,
+body[data-category="All"] .produce-section .catalogue-foot { display:none; }
