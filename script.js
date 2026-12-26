@@ -1,69 +1,88 @@
-const WHATSAPP_NUMBER = "";
-// Add your real number with country code, without + or spaces.
-// Example format: 2547XXXXXXXX
-
-const products = [
-    {
-        name: "Potatoes",
-        description: "Quality potatoes sourced from the highlands.",
-        price: "Price on request",
-        image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=600"
-    },
-    {
-        name: "Cabbages",
-        description: "Fresh, carefully selected cabbages.",
-        price: "Price on request",
-        image: "https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?w=600"
-    },
-    {
-        name: "Carrots",
-        description: "Fresh carrots for homes and businesses.",
-        price: "Price on request",
-        image: "https://images.unsplash.com/photo-1445282768818-728615cc910a?w=600"
-    },
-    {
-        name: "Green Peas (Minji)",
-        description: "Fresh green peas, carefully sourced.",
-        price: "Price on request",
-        image: "https://images.unsplash.com/photo-1587735243615-c03f25aaff15?w=600"
-    }
+const WHATSAPP_NUMBER = ""; // Add Mavuno's verified WhatsApp number in international format, e.g. 2547XXXXXXXX.
+const PRODUCT_IMAGES = {
+  potatoes: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=900&q=85",
+  cabbages: "https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?auto=format&fit=crop&w=900&q=85",
+  carrots: "https://images.unsplash.com/photo-1445282768818-728615cc910a?auto=format&fit=crop&w=900&q=85",
+  peas: "https://images.unsplash.com/photo-1587735243615-c03f25aaff15?auto=format&fit=crop&w=900&q=85",
+  avocados: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=900&q=85"
+};
+const FALLBACK_PRODUCTS = [
+  {id:"potatoes",name:"Potatoes",unit:"kg",price:null},
+  {id:"cabbages",name:"Cabbages",unit:"kg",price:null},
+  {id:"carrots",name:"Carrots",unit:"kg",price:null},
+  {id:"peas",name:"Green peas",unit:"kg",price:null},
+  {id:"avocados",name:"Avocados",unit:"piece",price:null}
 ];
-
-const grid = document.getElementById("product-grid");
-
-products.forEach(product => {
-    const card = document.createElement("article");
-    card.className = "product-card";
-
-    card.innerHTML = `
-        <img src="${product.image}" alt="${product.name}">
-        <div class="product-info">
-            <h3>${product.name}</h3>
-            <p>${product.description}</p>
-            <div class="price">${product.price}</div>
-            <a class="order-btn" href="${getWhatsAppLink(product.name)}">
-                Enquire about this product →
-            </a>
-        </div>
-    `;
-
-    grid.appendChild(card);
-});
-
-function getWhatsAppLink(productName) {
-    const message = encodeURIComponent(
-        `Hello Mavuno Highlands, I would like to enquire about ${productName}.`
-    );
-
-    if (!/^254\d{9}$/.test(WHATSAPP_NUMBER)) {
-        return "https://wa.me/?text=" + message;
-    }
-
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
+const cart = new Map();
+const $ = id => document.getElementById(id);
+const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug = value => String(value || "").toLowerCase().replace(/[^a-z]/g,"");
+const whatsappUrl = message => {
+  const text = encodeURIComponent(message);
+  return /^254\d{9}$/.test(WHATSAPP_NUMBER) ? `https://wa.me/${WHATSAPP_NUMBER}?text=${text}` : `https://wa.me/?text=${text}`;
+};
+function renderProducts(products) {
+  const grid = $("product-grid");
+  if (!products.length) { grid.innerHTML = '<div class="loading-card">Our produce selection is being refreshed. Please contact our team.</div>'; return; }
+  grid.innerHTML = products.map((p, index) => {
+    const key = String(p.id);
+    const image = PRODUCT_IMAGES[slug(p.name)] || PRODUCT_IMAGES[slug(p.name.split(" ")[0])] || PRODUCT_IMAGES.potatoes;
+    const descriptions = ["Carefully selected produce for everyday meals and business kitchens.","Freshly sourced and selected with quality in mind.","A versatile kitchen staple, brought to you with care.","A fresh highland favourite for homes and businesses.","Selected produce for your table and kitchen."];
+    const price = p.price == null ? "Price on enquiry" : `KES ${Number(p.price).toLocaleString("en-KE")}/${safe(p.unit || "unit")}`;
+    return `<article class="product-card">
+      <div class="product-image-wrap"><img src="${image}" alt="${safe(p.name)}" loading="lazy"><span class="product-tag">MAVUNO SELECTION</span></div>
+      <div class="product-info"><h3>${safe(p.name)}</h3><p>${descriptions[index % descriptions.length]}</p>
+      <div class="product-meta"><span>${price}</span><button class="add-button" data-add="${safe(key)}">Add to basket +</button></div></div>
+    </article>`;
+  }).join("");
+  grid.querySelectorAll("[data-add]").forEach(button => button.addEventListener("click", () => {
+    const product = products.find(p => String(p.id) === button.dataset.add);
+    if (!product) return;
+    const current = cart.get(String(product.id));
+    cart.set(String(product.id), {product, quantity:(current?.quantity || 0)+1});
+    renderCart(); openCart();
+  }));
 }
-
-document.getElementById("whatsapp-link").href =
-    getWhatsAppLink("your produce catalogue");
-
-document.getElementById("year").textContent =
-    new Date().getFullYear();
+function renderCart() {
+  const entries = [...cart.values()];
+  const count = entries.reduce((sum, item) => sum + item.quantity, 0);
+  $("cart-count").textContent = count;
+  $("cart-total").textContent = count;
+  $("cart-items").innerHTML = entries.length ? entries.map(({product,quantity}) => `
+    <div class="cart-row"><div><strong>${safe(product.name)}</strong><small>${safe(product.unit || "unit")} · Price confirmed on enquiry</small></div>
+    <div class="quantity-controls"><button data-minus="${safe(product.id)}" aria-label="Remove one ${safe(product.name)}">−</button><span>${quantity}</span><button data-plus="${safe(product.id)}" aria-label="Add one ${safe(product.name)}">+</button></div>
+    <button class="remove-item" data-remove="${safe(product.id)}" aria-label="Remove ${safe(product.name)}">×</button></div>`).join("") : '<p class="cart-empty">Your basket is waiting for something fresh.</p>';
+  $("cart-items").querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>changeQty(b.dataset.minus,-1));
+  $("cart-items").querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>changeQty(b.dataset.plus,1));
+  $("cart-items").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{cart.delete(b.dataset.remove);renderCart()});
+  $("checkout").disabled = !entries.length;
+  $("checkout").style.opacity = entries.length ? "1" : ".5";
+}
+function changeQty(id,delta){const item=cart.get(id);if(!item)return;item.quantity+=delta;if(item.quantity<1)cart.delete(id);renderCart()}
+function openCart(){$("cart-panel").classList.add("open");$("cart-panel").setAttribute("aria-hidden","false");$("cart-overlay").hidden=false;document.body.classList.add("cart-open")}
+function closeCart(){$("cart-panel").classList.remove("open");$("cart-panel").setAttribute("aria-hidden","true");$("cart-overlay").hidden=true;document.body.classList.remove("cart-open")}
+$("cart-open").addEventListener("click",openCart);$("cart-close").addEventListener("click",closeCart);$("cart-overlay").addEventListener("click",closeCart);
+$("checkout").addEventListener("click",()=>{
+  const lines=[...cart.values()].map(({product,quantity})=>`• ${product.name}: ${quantity} ${product.unit || "unit"}`);
+  if(!lines.length)return;
+  const message="Hello Mavuno Highlands, I would like to enquire about this order:\n"+lines.join("\n")+"\nPlease confirm availability, pricing and delivery options.";
+  window.open(whatsappUrl(message),"_blank","noopener");
+});
+$("contact-whatsapp").href=whatsappUrl("Hello Mavuno Highlands, I'd like to make an enquiry.");
+$("year").textContent=new Date().getFullYear();
+$("menu-toggle").addEventListener("click",()=>{const nav=$("main-nav"),open=nav.classList.toggle("open");$("menu-toggle").setAttribute("aria-expanded",String(open));$("menu-toggle").textContent=open?"×":"☰"});
+$("main-nav").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{$("main-nav").classList.remove("open");$("menu-toggle").setAttribute("aria-expanded","false");$("menu-toggle").textContent="☰"}));
+async function loadProducts(){
+  const config=window.MAVUNO_SUPABASE_CONFIG;
+  if(window.supabase?.createClient && config?.url && config?.anonKey){
+    try{
+      const client=window.supabase.createClient(config.url,config.anonKey);
+      const {data,error}=await client.from("products").select("id,name,unit,price").order("id");
+      if(error)throw error;
+      renderProducts((data||[]).map(p=>({...p,unit:p.unit||"kg"})));
+      return;
+    }catch(error){console.warn("Live product catalogue unavailable; showing the verified starter selection.",error.message)}
+  }
+  renderProducts(FALLBACK_PRODUCTS);
+}
+renderCart();loadProducts();
