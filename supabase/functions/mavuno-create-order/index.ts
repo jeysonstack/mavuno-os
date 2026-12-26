@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
     const forwardedIp = req.headers.get("cf-connecting-ip")
       || req.headers.get("x-real-ip")
       || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-      || ("phone:" + customerPhone.replace(/\\D/g, ""));
+      || ("phone:" + customerPhone.replace(/\D/g, ""));
     const ipDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(forwardedIp));
     const ipHash = Array.from(new Uint8Array(ipDigest)).map(byte => byte.toString(16).padStart(2, "0")).join("");
     const { data: withinLimit, error: rateLimitError } = await supabase.rpc("mh_consume_public_order_limit", { p_ip_hash: ipHash });
