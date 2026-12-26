@@ -37,3 +37,12 @@ jobs:
           node --check script.js
           node --check admin.js
           node --test supabase/functions/_shared/delivery-fee.test.mjs
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check Supabase Edge Functions
+        working-directory: source
+        run: |
+          deno check supabase/functions/mavuno-create-order/index.ts
+          deno check supabase/functions/mavuno-track-order/index.ts
