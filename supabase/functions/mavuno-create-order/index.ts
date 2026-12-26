@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
           return reply({ error: product.name + " has a wholesale minimum of " + Number(product.wholesale_min_quantity || 10) + " " + product.unit + "." }, 400, origin);
         }
         const priceValue = customerType === "Wholesale" ? product.wholesale_price : (product.retail_price ?? (Number(product.selling_price) > 0 ? product.selling_price : null));
-        const price = priceValue === null || priceValue === undefined ? null : Number(priceValue);
+        const price = priceValue === null || priceValue === undefined || !Number.isFinite(Number(priceValue)) || Number(priceValue) <= 0 ? null : Number(priceValue);
         const lineTotal = price === null ? null : Math.round(price * quantity * 100) / 100;
         if (lineTotal === null) allPriced = false; else subtotal += lineTotal;
         orderItems.push({ organization_id: org.id, product_id: product.id, pack_id: null, item_name: product.name, unit: product.unit || "unit", quantity, unit_price: price, line_total: lineTotal });
@@ -102,14 +102,16 @@ Deno.serve(async (req) => {
     let deliveryDistanceKm: number | null = null;
     let deliveryFee: number | null = null;
     let deliveryQuoteStatus = "manual_quote";
-    const routeApiKey = Deno.env.get("OPENROUTESERVICE_API_KEY");
-    const originLatitude = Number(Deno.env.get("MAVUNO_ORIGIN_LATITUDE"));
-    const originLongitude = Number(Deno.env.get("MAVUNO_ORIGIN_LONGITUDE"));
+    const routeApiKey = Deno.env.get("OPENROUTESERVICE_API_KEY")?.trim();
+    const originLatitudeRaw = Deno.env.get("MAVUNO_ORIGIN_LATITUDE");
+    const originLongitudeRaw = Deno.env.get("MAVUNO_ORIGIN_LONGITUDE");
+    const originLatitude = originLatitudeRaw?.trim() ? Number(originLatitudeRaw) : Number.NaN;
+    const originLongitude = originLongitudeRaw?.trim() ? Number(originLongitudeRaw) : Number.NaN;
     if (latitude !== null && longitude !== null && routeApiKey &&
         Number.isFinite(originLatitude) && originLatitude >= -90 && originLatitude <= 90 &&
         Number.isFinite(originLongitude) && originLongitude >= -180 && originLongitude <= 180) {
       try {
-        const routeResponse = await fetch("https://api.openrouteservice.org/v2/directions/driving-car", {
+        const routeResponse = await fetch("https://api.heigit.org/openrouteservice/v2/directions/driving-car", {
           method: "POST",
           headers: { "Authorization": routeApiKey, "Content-Type": "application/json" },
           body: JSON.stringify({ coordinates: [[originLongitude, originLatitude], [longitude, latitude]], instructions: false }),
