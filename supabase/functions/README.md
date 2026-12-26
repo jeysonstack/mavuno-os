@@ -14,4 +14,4 @@ If the route service, origin coordinates, or customer map pin is unavailable, ch
 
 Product and pack prices are read from the database at checkout. Missing prices are not guessed; the order remains a request for Mavuno to confirm the price before fulfilment.
 
-The public checkout and tracking functions intentionally keep JWT verification disabled because customers do not need accounts. They must therefore retain strict server-side input validation and must never return privileged keys.
+The public checkout and tracking functions intentionally keep JWT verification disabled because customers do not need accounts. They therefore use strict server-side validation, 64-bit random order references, origin allow-lists, request-size limits, and database-backed per-IP rate limits. The rate-limit table and RPC are private to the service role. Never return or expose the service-role key.
