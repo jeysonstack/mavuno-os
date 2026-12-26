@@ -6,17 +6,33 @@ on:
   pull_request:
     branches:
       - mavuno-implementation
+
+permissions:
+  contents: read
+
 jobs:
   syntax:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
+      - name: Download source through GitHub API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          curl --fail --location --silent --show-error \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/$SOURCE_SHA" \
+            --output source.tar.gz
+          mkdir source
+          tar -xzf source.tar.gz --strip-components=1 -C source
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Check customer website scripts
+        working-directory: source
         run: |
           node --check script.js
           node --check admin.js
