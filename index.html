@@ -1,72 +1,42 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mavuno Highlands | Fresh from the Highlands</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102a20">
+<meta name="description" content="Mavuno Highlands — carefully sourced fresh produce from Kenya's highlands, for homes and businesses.">
+<title>Mavuno Highlands — Grown with care. Delivered with pride.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<header class="navbar">
-    <a href="#" class="logo">MAVUNO <span>HIGHLANDS</span></a>
-    <nav>
-        <a href="#home">Home</a>
-        <a href="#products">Our Produce</a>
-        <a href="#about">About Us</a>
-        <a href="#contact">Contact</a>
-    </nav>
+<div class="announcement">FRESH FROM KENYA'S HIGHLANDS <span>•</span> QUALITY YOU CAN COUNT ON</div>
+<header class="site-header">
+<a class="brand" href="#home" aria-label="Mavuno Highlands home"><img src="Mavuno%20Highlands%20Fresh%20Produce%20Badge.png" alt="" class="brand-mark"><span class="brand-name">MAVUNO <small>HIGHLANDS</small></span></a>
+<button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+<nav class="main-nav" id="main-nav"><a href="#home">Home</a><a href="#story">Our story</a><a href="#produce">Our produce</a><a href="#promise">Our promise</a><a href="#contact">Contact</a></nav>
+<button class="cart-trigger" id="cart-open" aria-label="Open shopping basket">Basket <span id="cart-count">0</span></button>
 </header>
-
-<section class="hero" id="home">
-    <div class="hero-content">
-        <p class="eyebrow">FRESHNESS, SOURCED WITH CARE</p>
-        <h1>Fresh from the Highlands.<br><span>Direct to You.</span></h1>
-        <p>
-            Quality fresh produce sourced from Kenya's highlands
-            and delivered to your doorstep.
-        </p>
-        <a href="#products" class="btn">Explore Our Produce</a>
-    </div>
-</section>
-
-<section class="products" id="products">
-    <p class="eyebrow">OUR SELECTION</p>
-    <h2>Fresh Produce</h2>
-    <p class="section-description">
-        Carefully sourced produce for homes and businesses.
-    </p>
-
-    <div class="product-grid" id="product-grid"></div>
-</section>
-
-<section class="about" id="about">
-    <div>
-        <p class="eyebrow">OUR STORY</p>
-        <h2>Rooted in quality.<br>Built on trust.</h2>
-        <p>
-            Mavuno Highlands connects quality produce suppliers
-            with households, retailers and food businesses.
-            We believe in reliable sourcing, honest pricing
-            and convenient delivery.
-        </p>
-    </div>
-</section>
-
-<section class="contact" id="contact">
-    <p class="eyebrow">LET'S GET YOU FRESH PRODUCE</p>
-    <h2>Place your order with Mavuno.</h2>
-    <p>Contact us for household, retail and bulk orders.</p>
-    <a href="#" class="btn" id="whatsapp-link">Order on WhatsApp</a>
-    <p class="instagram">@mavunohighlands</p>
-</section>
-
-<footer>
-    <h3>MAVUNO HIGHLANDS</h3>
-    <p>Fresh from the Highlands. Direct to You.</p>
-    <p>© <span id="year"></span> Mavuno Highlands. All rights reserved.</p>
-</footer>
-
-<script src="script.js"></script>
-</body>
-</html>
+<main>
+<section class="hero" id="home"><div class="hero-image" role="img" aria-label="Fresh vegetables harvested from a farm"></div><div class="hero-shade"></div>
+<div class="hero-content"><p class="eyebrow light">THE HARVEST, HANDLED WITH CARE</p><h1>Good food begins<br>with <em>good choices.</em></h1><p class="hero-copy">Fresh produce, thoughtfully sourced from Kenya's highlands and brought closer to the people who value it.</p>
+<div class="hero-actions"><a class="button button-gold" href="#produce">Explore our produce <span>↗</span></a><a class="text-link light-link" href="#story">Discover Mavuno <span>→</span></a></div></div>
+<div class="hero-note"><span class="note-line"></span><span>FROM THE HIGHLANDS<br>TO YOUR TABLE</span></div><div class="hero-index">01 <span>/</span> 04</div></section>
+<section class="intro section-pad" id="story"><div class="section-kicker">01 / WHO WE ARE</div><div class="intro-main"><p class="eyebrow">A BETTER WAY TO SOURCE FRESH</p><h2>Rooted in the land.<br><em>Driven by quality.</em></h2></div>
+<div class="intro-aside"><p>Mavuno Highlands connects quality produce with households, retailers and food businesses. We believe the journey from farm to customer should feel dependable, considered and straightforward.</p><a class="text-link dark-link" href="#contact">Get to know us <span>→</span></a></div></section>
+<section class="produce-section section-pad" id="produce"><div class="section-heading"><div><div class="section-kicker">02 / THE SELECTION</div><p class="eyebrow">FRESH PICKS, SOURCED WITH CARE</p><h2>From our fields<br><em>to your kitchen.</em></h2></div><p class="heading-note">Explore our selection of fresh produce. Looking for something in bulk? Get in touch and our team can help with your enquiry.</p></div>
+<div class="filter-row"><span class="filter-label">OUR PRODUCE</span><span class="live-indicator"><i></i> SELECTION UPDATED FROM MAVUNO</span></div><div class="product-grid" id="product-grid"><div class="loading-card">Bringing the harvest together…</div></div>
+<div class="catalogue-foot"><span>Need a larger order?</span><a class="text-link dark-link" href="#contact">Talk to our team <span>→</span></a></div></section>
+<section class="feature-band" id="promise"><div class="feature-photo"></div><div class="feature-copy"><div class="section-kicker light-kicker">03 / THE MAVUNO PROMISE</div><p class="eyebrow light">QUALITY IS NEVER AN AFTERTHOUGHT</p><h2>Every detail<br>matters. <em>Every harvest.</em></h2><p>From careful sourcing to a reliable customer experience, we put thought into every step. Because fresh produce deserves a standard that goes beyond the product itself.</p><a class="button button-outline" href="#contact">Work with Mavuno <span>↗</span></a></div></section>
+<section class="values section-pad"><div class="section-kicker">04 / WHAT WE STAND FOR</div><div class="value-grid">
+<article><span class="value-number">01</span><h3>Careful sourcing</h3><p>We focus on building dependable relationships around quality produce.</p></article>
+<article><span class="value-number">02</span><h3>Honest service</h3><p>Clear communication and a straightforward experience from enquiry to delivery.</p></article>
+<article><span class="value-number">03</span><h3>Built for everyone</h3><p>Serving households, retailers, restaurants and businesses with care.</p></article></div></section>
+<section class="contact-section" id="contact"><div class="contact-inner"><p class="eyebrow light">LET'S MAKE FRESH HAPPEN</p><h2>Your next great<br><em>order starts here.</em></h2><p>Tell us what you need. Whether it's a household order or a larger supply enquiry, we'd be glad to hear from you.</p><a class="button button-gold" id="contact-whatsapp" href="https://wa.me/?text=Hello%20Mavuno%20Highlands%2C%20I%27d%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener">Start an enquiry <span>↗</span></a><div class="social-handle">@mavunohighlands</div></div><div class="contact-decoration">MH.</div></section>
+</main>
+<footer class="site-footer"><a class="brand footer-brand" href="#home"><img src="Mavuno%20Highlands%20Fresh%20Produce%20Badge.png" alt="" class="brand-mark"><span class="brand-name">MAVUNO <small>HIGHLANDS</small></span></a><p>Grown with care. Delivered with pride.</p>
+<div class="footer-bottom"><span>© <span id="year"></span> Mavuno Highlands. All rights reserved.</span><a href="admin.html">Team portal ↗</a><a href="#home">Back to top ↑</a></div></footer>
+<div class="cart-overlay" id="cart-overlay" hidden></div><aside class="cart-panel" id="cart-panel" aria-label="Shopping basket" aria-hidden="true">
+<div class="cart-head"><div><p class="eyebrow">YOUR SELECTION</p><h2>Your basket</h2></div><button id="cart-close" class="icon-button" aria-label="Close basket">×</button></div>
+<div class="cart-items" id="cart-items"><p class="cart-empty">Your basket is waiting for something fresh.</p></div>
+<div class="cart-bottom"><div class="cart-total"><span>Items selected</span><strong id="cart-total">0</strong></div><button class="button button-dark checkout-button" id="checkout">Continue on WhatsApp <span>↗</span></button><p class="cart-disclaimer">Prices and availability are confirmed by our team when you enquire.</p></div></aside>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="script.js"></script>
+</body></html>
