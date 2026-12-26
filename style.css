@@ -163,3 +163,45 @@ main > section[id]:target {
 @media (max-width: 650px) {
   main > section[id] { scroll-margin-top: 82px; }
 }
+
+
+/* Mobile category cards: improve legibility without changing the Mavuno look. */
+.category-choice {
+  min-height: 132px;
+  border-radius: 18px;
+  box-shadow: 0 10px 24px rgba(10, 31, 21, .16);
+}
+.category-choice .category-overlay {
+  background:
+    linear-gradient(90deg, rgba(5, 22, 15, .78) 0%, rgba(5, 22, 15, .48) 58%, rgba(5, 22, 15, .20) 100%),
+    linear-gradient(0deg, rgba(5, 24, 16, .28), rgba(5, 24, 16, .12));
+}
+.category-choice .category-copy {
+  left: 22px;
+  right: 18px;
+  bottom: 50%;
+  transform: translateY(50%);
+  gap: 4px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .55);
+}
+.category-choice .category-copy strong {
+  color: #fff;
+  font-size: clamp(21px, 5vw, 27px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+.category-choice .category-copy span {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .25px;
+}
+.category-choice:focus-visible {
+  outline: 3px solid #c8a96a;
+  outline-offset: 4px;
+}
+@media (max-width: 650px) {
+  .category-pages { gap: 14px; }
+  .category-choice { min-height: 116px; border-radius: 18px; }
+  .category-choice .category-copy { left: 20px; }
+}
