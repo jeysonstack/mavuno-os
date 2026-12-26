@@ -151,3 +151,15 @@ body[data-category="All"] .packs-section { display:none; }
 body[data-category="All"] .produce-section .filter-row,
 body[data-category="All"] .produce-section .product-grid,
 body[data-category="All"] .produce-section .catalogue-foot { display:none; }
+
+
+/* Navigation reliability: every main section remains reachable from the header. */
+main > section[id] {
+  scroll-margin-top: 104px;
+}
+main > section[id]:target {
+  display: block !important;
+}
+@media (max-width: 650px) {
+  main > section[id] { scroll-margin-top: 82px; }
+}
