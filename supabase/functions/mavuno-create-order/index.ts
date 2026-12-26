@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { calculateDeliveryFee } from "../_shared/delivery-fee.js";
+import { createMavunoOrderReference } from "../_shared/order-reference.js";
 
 const allowedOrigins = new Set(["https://jeysonstack.github.io", "http://localhost:5500", "http://127.0.0.1:5500"]);
 const corsFor = (origin: string | null) => ({
@@ -137,7 +138,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    const orderReference = "MH-" + new Date().toISOString().slice(0,10).replaceAll("-","") + "-" + crypto.randomUUID().replaceAll("-", "").slice(0,16).toUpperCase();
+    const orderReference = createMavunoOrderReference();
     const { data: order, error: orderError } = await supabase.from("mh_web_orders").insert({
       organization_id: org.id,
       order_reference: orderReference,
