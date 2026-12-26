@@ -1,6 +1,6 @@
 # Mavuno Highlands — Supabase setup and security
 
-The live Mavuno Highlands project is already connected to Supabase. The operations dashboard uses the `mh_*` tables and Supabase Auth. The older `schema.sql` prototype has been marked as legacy; **do not run it against the live project**.
+The live Mavuno Highlands project is already connected to Supabase. The operations dashboard uses the `mh_*` tables and Supabase Auth. The older `schema.sql` prototype has been marked as legacy; **do not run it against the live project**. The applied delivery/order database patch is recorded in `supabase/patches/2026-12-26-delivery-tracking.sql`, and the deployed Edge Function sources are versioned under `supabase/functions/`.
 
 ## Current live configuration
 - Supabase project: `earsrcqdgvrmhuakemfb`
