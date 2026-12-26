@@ -40,6 +40,7 @@ let activeProducts = [];
 let activePacks = [];
 let activeCategory = "All";
 let priceMode = "Retail";
+let customerPin = null;
 const $ = id => document.getElementById(id);
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug = value => String(value || "").toLowerCase().replace(/[^a-z]/g,"");
@@ -107,7 +108,7 @@ $("checkout").addEventListener("click",async()=>{
   if(!config?.url||!config?.anonKey){alert("Ordering is temporarily unavailable. Please contact Mavuno.");return}
   const button=$("checkout");button.disabled=true;button.textContent="Submitting order…";
   try{
-    const response=await fetch(config.url+"/functions/v1/mavuno-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({customerName:name,customerPhone:phone,customerType:orderType,deliveryAddress:location,requestedDeliveryDate:date,paymentMethod,items:entries.map(([key,entry])=>({type:entry.type,id:String(entry.item.id),quantity:entry.quantity}))})});
+    const response=await fetch(config.url+"/functions/v1/mavuno-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({customerName:name,customerPhone:phone,customerType:orderType,deliveryAddress:location,requestedDeliveryDate:date,paymentMethod,latitude:customerPin?.latitude ?? null,longitude:customerPin?.longitude ?? null,items:entries.map(([key,entry])=>({type:entry.type,id:String(entry.item.id),quantity:entry.quantity}))})});
     const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"We couldn't submit your order.");
     alert("Thank you! Your order "+result.orderReference+" has been received. "+result.message);
     cart.clear();renderCart();closeCart();$("customer-name").value="";$("customer-phone").value="";$("customer-location").value="";
@@ -117,7 +118,7 @@ $("checkout").addEventListener("click",async()=>{
 $("contact-whatsapp").href=whatsappUrl("Hello Mavuno Highlands, I'd like to make an enquiry.");
 const deliveryDateInput=$("delivery-date");
 if(deliveryDateInput)deliveryDateInput.min=new Date().toISOString().slice(0,10);
-$("use-location")?.addEventListener("click",()=>{
+$("customer-location")?.addEventListener("input",()=>{customerPin=null;});\n$("use-location")?.addEventListener("click",()=>{
   const status=$("location-status");
   if(!navigator.geolocation){status.textContent="Location sharing is not available in this browser. Please type your address.";return}
   status.textContent="Requesting your location permission…";
