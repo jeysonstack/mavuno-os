@@ -45,6 +45,15 @@ Deno.serve(async (req) => {
     if (payload.website) return reply({ error: "Unable to process this request." }, 400);
 
     const supabase = createClient(url, serviceKey, { auth: { persistSession: false } });
+    const forwardedIp = req.headers.get("cf-connecting-ip")
+      || req.headers.get("x-real-ip")
+      || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+      || ("phone:" + customerPhone.replace(/\\D/g, ""));
+    const ipDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(forwardedIp));
+    const ipHash = Array.from(new Uint8Array(ipDigest)).map(byte => byte.toString(16).padStart(2, "0")).join("");
+    const { data: withinLimit, error: rateLimitError } = await supabase.rpc("mh_consume_public_order_limit", { p_ip_hash: ipHash });
+    if (rateLimitError) return reply({ error: "Ordering is temporarily unavailable. Please try again shortly." }, 503);
+    if (!withinLimit) return reply({ error: "Too many order attempts. Please wait 10 minutes and try again." }, 429);
     const { data: org, error: orgError } = await supabase.from("mh_organizations").select("id").eq("name", "Mavuno Highlands").limit(1).single();
     if (orgError || !org) return reply({ error: "Mavuno ordering is temporarily unavailable." }, 503);
 
