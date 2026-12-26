@@ -30,3 +30,7 @@
   outline: 3px solid #c6a15b;
   outline-offset: 3px;
 }
+
+/* Keep the management navigation visible while the main dashboard scrolls. */
+@media (min-width:801px){body{align-items:flex-start}.sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavior:contain}.main{min-width:0;align-self:flex-start}}
+@media (max-width:800px){.sidebar{position:static;height:auto;overflow:visible}}
