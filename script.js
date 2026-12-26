@@ -118,15 +118,14 @@ $("checkout").addEventListener("click",async()=>{
 $("contact-whatsapp").href=whatsappUrl("Hello Mavuno Highlands, I'd like to make an enquiry.");
 const deliveryDateInput=$("delivery-date");
 if(deliveryDateInput)deliveryDateInput.min=new Date().toISOString().slice(0,10);
-$("customer-location")?.addEventListener("input",()=>{customerPin=null;});\n$("use-location")?.addEventListener("click",()=>{
+$("customer-location")?.addEventListener("input",()=>{customerPin=null;});\n$("customer-location")?.addEventListener("input",()=>{customerPin=null;});
+$("use-location")?.addEventListener("click",()=>{
   const status=$("location-status");
   if(!navigator.geolocation){status.textContent="Location sharing is not available in this browser. Please type your address.";return}
   status.textContent="Requesting your location permission…";
   navigator.geolocation.getCurrentPosition(position=>{
-    const pin="GPS pin: "+position.coords.latitude.toFixed(6)+", "+position.coords.longitude.toFixed(6);
-    const address=$("customer-location");
-    address.value=address.value.trim()?address.value.trim()+" | "+pin:pin;
-    status.textContent="Location pin added. You can still edit the delivery address.";
+    customerPin={latitude:Number(position.coords.latitude.toFixed(6)),longitude:Number(position.coords.longitude.toFixed(6))};
+    status.textContent="Map pin captured. Please enter or confirm the delivery address too.";
   },()=>{status.textContent="Could not get your location. Please enter your delivery address manually."},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 });
 $("track-form")?.addEventListener("submit",async event=>{
