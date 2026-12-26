@@ -1,0 +1,24 @@
+name: Validate Mavuno JavaScript
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "admin.js"
+      - "script.js"
+      - ".github/workflows/validate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: |
+          node --check admin.js
+          node --check script.js
