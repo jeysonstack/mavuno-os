@@ -79,20 +79,37 @@ function renderProducts(products) {
     renderCart(); openCart();
   }));
 }
+function cartItemPrice(product,type,orderType) {
+  const value = type==="pack"
+    ? (orderType==="Wholesale" ? product.wholesale_price : product.price)
+    : (orderType==="Wholesale" ? product.wholesalePrice : product.price);
+  return value == null || Number(value)<=0 ? null : Number(value);
+}
 function renderCart() {
   const entries = [...cart.values()];
-  const count = entries.reduce((sum, item) => sum + item.quantity, 0);
-  $("cart-count").textContent = count;
-  $("cart-total").textContent = count;
-  $("cart-items").innerHTML = entries.length ? entries.map(({product,quantity,type}) => `
-    <div class="cart-row"><div><strong>${safe(product.name)}</strong><small>${type==="pack"?"Mavuno Pack":"Produce"} · ${safe(product.unit || "unit")} · Price confirmed on enquiry</small></div>
-    <div class="quantity-controls"><button data-minus="${safe(product.id)}" data-type="${type||"product"}" aria-label="Remove one ${safe(product.name)}">−</button><span>${quantity}</span><button data-plus="${safe(product.id)}" data-type="${type||"product"}" aria-label="Add one ${safe(product.name)}">+</button></div>
-    <button class="remove-item" data-remove="${safe(product.id)}" data-type="${type||"product"}" aria-label="Remove ${safe(product.name)}">×</button></div>`).join("") : '<p class="cart-empty">Your basket is waiting for something fresh.</p>';
+  const count = entries.reduce((sum,item)=>sum+item.quantity,0);
+  const orderType = $("order-type").value;
+  const priced = entries.map(item=>({...item,unitPrice:cartItemPrice(item.product,item.type,orderType)}));
+  const total = priced.reduce((sum,item)=>sum+(item.unitPrice||0)*item.quantity,0);
+  const allPriced = priced.every(item=>item.unitPrice!=null);
+  $("cart-count").textContent=count;
+  $("cart-total").textContent=count+" item"+(count===1?"":"s");
+  $("cart-items").innerHTML = priced.length ? priced.map(({product,quantity,type,unitPrice}) => `
+    <div class="cart-row">
+      <div class="cart-item-info"><strong>${safe(product.name)}</strong><small>${type==="pack"?"Mavuno Pack":"Produce"} · ${safe(product.unit||"unit")}</small><small class="cart-line-price">${unitPrice==null?"Price to be confirmed":"KSh "+unitPrice.toLocaleString("en-KE")+" each · KSh "+(unitPrice*quantity).toLocaleString("en-KE")}</small></div>
+      <div class="quantity-controls"><button data-minus="${safe(product.id)}" data-type="${type||"product"}" aria-label="Remove one ${safe(product.name)}">−</button><span>${quantity}</span><button data-plus="${safe(product.id)}" data-type="${type||"product"}" aria-label="Add one ${safe(product.name)}">+</button></div>
+      <button class="remove-item" data-remove="${safe(product.id)}" data-type="${type||"product"}" aria-label="Remove ${safe(product.name)}">Remove</button>
+    </div>`).join("") : '<div class="cart-empty"><p>Your basket is empty.</p><p>Add fruit, vegetables or a Mavuno Pack to get started.</p></div>';
   $("cart-items").querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>changeQty((b.dataset.type==="pack"?"pack:":"")+b.dataset.minus,-1));
   $("cart-items").querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>changeQty((b.dataset.type==="pack"?"pack:":"")+b.dataset.plus,1));
   $("cart-items").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{cart.delete((b.dataset.type==="pack"?"pack:":"")+b.dataset.remove);renderCart()});
-  $("checkout").disabled = !entries.length;
-  $("checkout").style.opacity = entries.length ? "1" : ".5";
+  $("cart-total").textContent=count+" item"+(count===1?"":"s");
+  $("checkout").disabled=!entries.length;
+  $("checkout").style.opacity=entries.length?"1":".5";
+  const totalEl=$("basket-value");
+  if(totalEl) totalEl.textContent=allPriced?"KSh "+total.toLocaleString("en-KE"):"Price confirmed before dispatch";
+  const subtotal=$("basket-subtotal");
+  if(subtotal) subtotal.textContent=allPriced?"KSh "+total.toLocaleString("en-KE"):"Pending price confirmation";
 }
 function changeQty(id,delta){const item=cart.get(id);if(!item)return;item.quantity+=delta;if(item.quantity<1)cart.delete(id);renderCart()}
 function openCart(){$("cart-panel").classList.add("open");$("cart-panel").setAttribute("aria-hidden","false");$("cart-overlay").hidden=false;document.body.classList.add("cart-open")}
@@ -157,7 +174,7 @@ async function loadProducts(){
       const updatePackPrices=()=>document.querySelectorAll("[data-pack-price]").forEach(el=>{const pack=packs.find(p=>p.name.toLowerCase().replace(" pack","")===el.dataset.packPrice.toLowerCase());const amount=cataloguePriceType==="Wholesale"?pack?.wholesale_price:pack?.price;el.textContent=amount==null?"Price on enquiry":"KES "+Number(amount).toLocaleString("en-KE")});
       const priceToggle=$("catalogue-price-type");
       if(priceToggle){priceToggle.value=cataloguePriceType;priceToggle.onchange=()=>{cataloguePriceType=priceToggle.value;renderProducts(activeProducts);updatePackPrices()}}
-      $("order-type").onchange=()=>{cataloguePriceType=$("order-type").value;if(priceToggle)priceToggle.value=cataloguePriceType;renderProducts(activeProducts);updatePackPrices()};
+      $("order-type").onchange=()=>{cataloguePriceType=$("order-type").value;if(priceToggle)priceToggle.value=cataloguePriceType;renderProducts(activeProducts);updatePackPrices();renderCart()};
       renderProducts(products.map(p=>({id:p.id,name:p.name,unit:p.unit||"kg",category:p.category,price:p.retail_price??p.selling_price,wholesalePrice:p.wholesale_price})));
       updatePackPrices();
       document.querySelectorAll("[data-pack]").forEach(button=>button.addEventListener("click",()=>{
