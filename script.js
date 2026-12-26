@@ -39,6 +39,7 @@ const cart = new Map();
 let activeProducts = [];
 let cataloguePriceType = "Retail";
 const categoryFilter = new URLSearchParams(window.location.search).get("category") || "All";
+document.body.dataset.category = ["Fruits","Vegetables","Packs"].includes(categoryFilter) ? categoryFilter : "All";
 const $ = id => document.getElementById(id);
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug = value => String(value || "").toLowerCase().replace(/[^a-z]/g,"");
@@ -48,9 +49,9 @@ const whatsappUrl = message => {
 };
 function renderProducts(products) {
   activeProducts = products;
-  const visibleProducts = categoryFilter.toLowerCase()==="all" ? products : products.filter(p=>String(p.category||"").toLowerCase()===categoryFilter.toLowerCase());
+  const visibleProducts = categoryFilter.toLowerCase()==="all" ? [] : products.filter(p=>String(p.category||"").toLowerCase()===categoryFilter.toLowerCase());
   const grid = $("product-grid");
-  if (!visibleProducts.length) { grid.innerHTML = '<div class="loading-card">Our produce selection is being refreshed. Please contact our team.</div>'; return; }
+  if (!visibleProducts.length) { grid.innerHTML = categoryFilter.toLowerCase()==='all' ? '<div class="loading-card">Choose Fruits or Vegetables above to browse that section, or explore Mavuno Packs.</div>' : '<div class="loading-card">No items are listed in this section yet. Please contact our team.</div>'; return; }
   grid.innerHTML = visibleProducts.map((p, index) => {
     const key = String(p.id);
     const productName = slug(p.name);
