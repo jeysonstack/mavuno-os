@@ -13,8 +13,8 @@ Deno.serve(async(req)=>{
   const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if(!url||!key)return reply({error:"Order tracking is temporarily unavailable."},503);
   const db=createClient(url,key,{auth:{persistSession:false}});
-  const {data,error}=await db.from("mh_web_orders").select("order_reference,customer_phone,status,payment_status,delivery_status,requested_delivery_date,delivery_date,total_amount,delivery_fee").eq("order_reference",reference).maybeSingle();
+  const {data,error}=await db.from("mh_web_orders").select("order_reference,customer_phone,status,payment_status,delivery_status,requested_delivery_date,delivery_date,total_amount,delivery_fee,delivery_distance_km").eq("order_reference",reference).maybeSingle();
   if(error||!data||normalizePhone(data.customer_phone)!==normalizePhone(phone))return reply({error:"No matching order was found."},404);
-  return reply({orderReference:data.order_reference,status:data.status,paymentStatus:data.payment_status,deliveryStatus:data.delivery_status,requestedDeliveryDate:data.requested_delivery_date,deliveryDate:data.delivery_date,totalAmount:data.total_amount,deliveryFee:data.delivery_fee});
+  return reply({orderReference:data.order_reference,status:data.status,paymentStatus:data.payment_status,deliveryStatus:data.delivery_status,requestedDeliveryDate:data.requested_delivery_date,deliveryDate:data.delivery_date,totalAmount:data.total_amount,deliveryFee:data.delivery_fee,deliveryDistanceKm:data.delivery_distance_km,deliveryQuoteStatus:data.delivery_fee==null?"manual_quote":"calculated"});
  }catch{return reply({error:"We couldn't check that order. Please try again."},400)}
 });
