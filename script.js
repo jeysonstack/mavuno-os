@@ -37,6 +37,8 @@ const FALLBACK_PRODUCTS = [
 ];
 const cart = new Map();
 let activeProducts = [];
+let activeCategory = "All";
+let priceMode = "Retail";
 const $ = id => document.getElementById(id);
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug = value => String(value || "").toLowerCase().replace(/[^a-z]/g,"");
@@ -47,15 +49,17 @@ const whatsappUrl = message => {
 function renderProducts(products) {
   activeProducts = products;
   const grid = $("product-grid");
-  if (!products.length) { grid.innerHTML = '<div class="loading-card">Our produce selection is being refreshed. Please contact our team.</div>'; return; }
-  grid.innerHTML = products.map((p, index) => {
+  const visibleProducts = activeCategory === "All" ? products : products.filter(p => String(p.category || "").toLowerCase() === activeCategory.toLowerCase());
+  if (!visibleProducts.length) { grid.innerHTML = '<div class="loading-card">No produce is listed in this category yet. Please check another category.</div>'; return; }
+  grid.innerHTML = visibleProducts.map((p, index) => {
     const key = String(p.id);
     const productName = slug(p.name);
     const aliases = { avocado:"avocados", greenpeas:"peas", pea:"peas", potato:"potatoes", cabbage:"cabbages", carrot:"carrots", tomato:"tomatoes", onion:"onions", banana:"bananas", mango:"mangoes", orange:"oranges", lemon:"lemons", pineapple:"pineapples", watermelon:"watermelons", cucumber:"cucumbers", broccoli:"broccoli", cauliflower:"cauliflower", pepper:"capsicum", greenpepper:"capsicum", bellpepper:"capsicum", sweetpotato:"sweetpotatoes", pawpaw:"pawpaw", papaya:"pawpaw", passionfruits:"passionfruit", aubergine:"eggplant", brinjal:"eggplant", lettuce:"lettuce", spinach:"spinach", sukumawiki:"kale" };
     const imageKey = PRODUCT_IMAGES[productName] ? productName : (aliases[productName] || Object.keys(PRODUCT_IMAGES).find(key => productName.includes(key)) || (productName.includes("pea") ? "peas" : productName.includes("avocado") ? "avocados" : null));
     const image = PRODUCT_IMAGES[imageKey] || "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=85";
     const descriptions = ["Carefully selected produce for everyday meals and business kitchens.","Freshly sourced and selected with quality in mind.","A versatile kitchen staple, brought to you with care.","A fresh highland favourite for homes and businesses.","Selected produce for your table and kitchen."];
-    const price = p.price == null ? "Price on enquiry" : `KES ${Number(p.price).toLocaleString("en-KE")}/${safe(p.unit || "unit")}`;
+    const chosenPrice = priceMode === "Wholesale" ? p.wholesale_price : (p.retail_price ?? p.selling_price);
+    const price = chosenPrice == null || Number(chosenPrice) <= 0 ? "Price on enquiry" : `KES ${Number(chosenPrice).toLocaleString("en-KE")}/${safe(p.unit || "unit")}`;
     return `<article class="product-card">
       <div class="product-image-wrap"><img src="${image}" alt="${safe(p.name)}" loading="lazy"><span class="product-tag">MAVUNO SELECTION</span></div>
       <div class="product-info"><h3>${safe(p.name)}</h3><p>${descriptions[index % descriptions.length]}</p>
@@ -113,9 +117,9 @@ async function loadProducts(){
   if(window.supabase?.createClient && config?.url && config?.anonKey){
     try{
       const client=window.supabase.createClient(config.url,config.anonKey);
-      const {data,error}=await client.from("mh_products").select("id,name,unit,selling_price").eq("is_active",true).order("name");
+      const {data,error}=await client.from("mh_products").select("id,name,category,unit,selling_price,retail_price,wholesale_price,wholesale_min_quantity,image_url,description").eq("is_active",true).order("name");
       if(error)throw error;
-      renderProducts((data||[]).map(p=>({id:p.id,name:p.name,unit:p.unit||"kg",price:p.selling_price})));
+      renderProducts(data||[]);
       return;
     }catch(error){console.warn("Live product catalogue unavailable; showing the verified starter selection.",error.message)}
   }
@@ -126,4 +130,14 @@ document.querySelectorAll("[data-pack]").forEach(button=>button.addEventListener
   const message="Hello Mavuno Highlands, I would like to enquire about the "+pack+" produce pack. Please share its current contents, price and delivery options.";
   window.open(whatsappUrl(message),"_blank","noopener");
 }));
+$("category-pages")?.querySelectorAll("[data-category]").forEach(button => button.addEventListener("click", () => {
+  activeCategory = button.dataset.category;
+  $("category-pages").querySelectorAll("[data-category]").forEach(item => item.classList.toggle("active", item === button));
+  renderProducts(activeProducts);
+}));
+$("price-mode")?.addEventListener("change", event => {
+  priceMode = event.target.value;
+  $("order-type").value = priceMode;
+  renderProducts(activeProducts);
+});
 renderCart();loadProducts();
