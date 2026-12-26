@@ -142,21 +142,4 @@ async function loadProducts(){
       if(packError)throw packError;
       window.MAVUNO_ACTIVE_PACKS=packs||[];
       renderProducts((data||[]).map(p=>({id:p.id,name:p.name,unit:p.unit||"kg",price:p.retail_price??p.selling_price})));
-      document.querySelectorAll("[data-pack]").forEach(button=>button.addEventListener("click",()=>{
-        const pack=window.MAVUNO_ACTIVE_PACKS.find(p=>p.name.toLowerCase()===button.dataset.pack.toLowerCase());
-        if(!pack){window.open(whatsappUrl("Hello Mavuno Highlands, I would like to enquire about the "+button.dataset.pack+" produce pack."),"_blank","noopener");return}
-        const key="pack:"+pack.id,current=cart.get(key);
-        cart.set(key,{product:{...pack,unit:"pack"},quantity:(current?.quantity||0)+1,type:"pack"});
-        renderCart();openCart();
-      }));
-      return;
-    }catch(error){console.warn("Live product catalogue unavailable; showing the verified starter selection.",error.message)}
-  }
-  renderProducts(FALLBACK_PRODUCTS);
-}
-document.querySelectorAll("[data-pack]").forEach(button=>button.addEventListener("click",()=>{
-  const pack=button.dataset.pack;
-  const message="Hello Mavuno Highlands, I would like to enquire about the "+pack+" produce pack. Please share its current contents, price and delivery options.";
-  window.open(whatsappUrl(message),"_blank","noopener");
-}));
-renderCart();loadProducts();
+      renderCart();loadProducts();
