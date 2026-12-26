@@ -4,7 +4,29 @@ const PRODUCT_IMAGES = {
   cabbages: "https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?auto=format&fit=crop&w=900&q=85",
   carrots: "https://images.unsplash.com/photo-1445282768818-728615cc910a?auto=format&fit=crop&w=900&q=85",
   peas: "https://images.unsplash.com/photo-1587735243615-c03f25aaff15?auto=format&fit=crop&w=900&q=85",
-  avocados: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=900&q=85"
+  avocados: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=900&q=85",
+  tomatoes: "https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=900&q=85",
+  onions: "https://images.unsplash.com/photo-1508747703725-719777637510?auto=format&fit=crop&w=900&q=85",
+  spinach: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=900&q=85",
+  kale: "https://images.unsplash.com/photo-1515543904379-3d757b3a2d6a?auto=format&fit=crop&w=900&q=85",
+  bananas: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=900&q=85",
+  mangoes: "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=900&q=85",
+  oranges: "https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=900&q=85",
+  lemons: "https://images.unsplash.com/photo-1590502593747-42a996133562?auto=format&fit=crop&w=900&q=85",
+  pineapples: "https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=900&q=85",
+  watermelons: "https://images.unsplash.com/photo-1563114773-84221bd62daa?auto=format&fit=crop&w=900&q=85",
+  pawpaw: "https://images.unsplash.com/photo-1517282009859-f000ec3b26fe?auto=format&fit=crop&w=900&q=85",
+  passionfruit: "https://images.unsplash.com/photo-1604495772376-9657f0035eb5?auto=format&fit=crop&w=900&q=85",
+  cucumbers: "https://images.unsplash.com/photo-1604977042946-1eecc30f269e?auto=format&fit=crop&w=900&q=85",
+  broccoli: "https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?auto=format&fit=crop&w=900&q=85",
+  cauliflower: "https://images.unsplash.com/photo-1568584711271-6c929fb49b60?auto=format&fit=crop&w=900&q=85",
+  capsicum: "https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=900&q=85",
+  garlic: "https://images.unsplash.com/photo-1540148426945-6cf22a6b2383?auto=format&fit=crop&w=900&q=85",
+  ginger: "https://images.unsplash.com/photo-1615485500704-8e990f9900f3?auto=format&fit=crop&w=900&q=85",
+  sweetpotatoes: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=900&q=85",
+  beetroot: "https://images.unsplash.com/photo-1593105544559-ecb03bf76f4a?auto=format&fit=crop&w=900&q=85",
+  eggplant: "https://images.unsplash.com/photo-1659261200841-bc1c4b2c2e4d?auto=format&fit=crop&w=900&q=85",
+  lettuce: "https://images.unsplash.com/photo-1556801712-76c8eb07bbc9?auto=format&fit=crop&w=900&q=85"
 };
 const FALLBACK_PRODUCTS = [
   {id:"potatoes",name:"Potatoes",unit:"kg",price:null},
@@ -28,7 +50,10 @@ function renderProducts(products) {
   if (!products.length) { grid.innerHTML = '<div class="loading-card">Our produce selection is being refreshed. Please contact our team.</div>'; return; }
   grid.innerHTML = products.map((p, index) => {
     const key = String(p.id);
-    const image = PRODUCT_IMAGES[slug(p.name)] || PRODUCT_IMAGES[slug(p.name.split(" ")[0])] || "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=85";
+    const productName = slug(p.name);
+    const aliases = { avocado:"avocados", greenpeas:"peas", pea:"peas", potato:"potatoes", cabbage:"cabbages", carrot:"carrots", tomato:"tomatoes", onion:"onions", banana:"bananas", mango:"mangoes", orange:"oranges", lemon:"lemons", pineapple:"pineapples", watermelon:"watermelons", cucumber:"cucumbers", broccoli:"broccoli", cauliflower:"cauliflower", pepper:"capsicum", greenpepper:"capsicum", bellpepper:"capsicum", sweetpotato:"sweetpotatoes", pawpaw:"pawpaw", papaya:"pawpaw", passionfruits:"passionfruit", aubergine:"eggplant", brinjal:"eggplant", lettuce:"lettuce", spinach:"spinach", sukumawiki:"kale" };
+    const imageKey = PRODUCT_IMAGES[productName] ? productName : (aliases[productName] || Object.keys(PRODUCT_IMAGES).find(key => productName.includes(key)) || (productName.includes("pea") ? "peas" : productName.includes("avocado") ? "avocados" : null));
+    const image = PRODUCT_IMAGES[imageKey] || "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=85";
     const descriptions = ["Carefully selected produce for everyday meals and business kitchens.","Freshly sourced and selected with quality in mind.","A versatile kitchen staple, brought to you with care.","A fresh highland favourite for homes and businesses.","Selected produce for your table and kitchen."];
     const price = p.price == null ? "Price on enquiry" : `KES ${Number(p.price).toLocaleString("en-KE")}/${safe(p.unit || "unit")}`;
     return `<article class="product-card">
