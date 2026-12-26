@@ -1,22 +1,32 @@
-# Mavuno Highlands OS — dashboard
+# Mavuno Highlands OS — operations dashboard
 
-The existing public website remains at `index.html`. The business dashboard is `admin.html`.
+The public customer website is `index.html`. The shared operations dashboard is `admin.html`.
 
-## Included sections
-- Overview of recorded stock, orders and sales
-- Produce inventory and low-stock alerts
-- Supplier directory
-- Purchase records that increase stock
-- Customer orders that reduce stock
-- Delivery status overview
-- Basic sales and purchase-cost summary
+## Dashboard capabilities
+- Secure email/password sign-in and organization-based staff roles
+- Shared cloud inventory, supplier and purchase records
+- Customer orders and website orders
+- Retail and wholesale product pricing
+- Mavuno Pack catalogue and retail/wholesale prices
+- Delivery settings, dispatch origin, customer GPS pins and delivery queue
+- Manual road-distance entry with the agreed fee calculation
+- Order and payment status management
 
 ## Open the dashboard
-After GitHub Pages publishes the latest commit, visit:
-
 `https://jeysonstack.github.io/mavuno-os/admin.html`
 
-## Important limitations
-This is an early browser-only version. Records are stored in localStorage on the browser and device where they are entered. They are not shared between devices or staff, and there is no login, access control, server database or automatic backup. Clearing browser data can remove records. Do not enter confidential customer or payment information.
+## Delivery rules
+- Dispatch origin: QMM5+WG2, Gitaru (coordinates -1.215241, 36.658775)
+- Free delivery within 6 km by road
+- KSh 30 for each started kilometre beyond 6 km
+- The manager must verify the driving distance in Maps and enter the road distance in the dashboard. The current build does not call a paid routing API automatically.
+- Customers can enter a delivery address or share their current GPS location.
 
-Before using this for live operations, add a secure backend, authentication, database backups, and staff permissions. Reports are basic summaries, not audited accounts or tax calculations.
+## Payments and tracking
+M-Pesa STK Push is intentionally deferred. Customers may choose pay after delivery; an M-Pesa request is only arranged after Mavuno confirms the order and total. Customer order tracking requires the order reference and checkout phone number.
+
+## Operational limitations
+- Product and pack prices are managed in the dashboard. Prices that are blank are confirmed with the customer before payment.
+- Reports are basic operating summaries, not audited accounts or tax calculations.
+- Configure database backups, email confirmation, and staff invitations before inviting a wider team.
+- Do not store card details or payment credentials in this application.
