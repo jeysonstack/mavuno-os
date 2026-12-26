@@ -1,6 +1,17 @@
 name: Deploy Mavuno Highlands website
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "script.js"
+      - "style.css"
+      - "admin.html"
+      - "admin.js"
+      - "admin.css"
+      - "supabase-config.js"
+      - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
 permissions:
