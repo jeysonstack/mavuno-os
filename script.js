@@ -130,9 +130,14 @@ $("checkout").addEventListener("click",async()=>{
   try{
     const response=await fetch(config.url+"/functions/v1/mavuno-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({customerName:name,customerPhone:phone,customerType:orderType,deliveryAddress:location,deliveryInstructions,deliveryLatitude:lat,deliveryLongitude:lng,requestedDeliveryDate:date,paymentMethod,items:entries.map(({product,quantity,type})=>({type:type||"product",id:String(product.id),quantity}))})});
     const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"We couldn't submit your order.");
-    const submittedMessage=orderMessage+"\n\nOrder reference: "+result.orderReference+"\nYour order has been recorded. Please confirm the delivery fee and any final details.";
-    cart.clear();renderCart();closeCart();window.MAVUNO_DELIVERY_PIN=null;
-    window.location.href=whatsappUrl(submittedMessage);
+    const submittedMessage=orderMessage+"\\n\\nOrder reference: "+result.orderReference+"\\nStatus: Pending confirmation\\nYour order has been recorded. Mavuno will confirm availability, pricing and delivery details.";
+    cart.clear();renderCart();window.MAVUNO_DELIVERY_PIN=null;
+    const confirmation=$("order-confirmation");
+    $("cart-items").hidden=true;
+    $("cart-panel").querySelector(".cart-bottom").hidden=true;
+    confirmation.hidden=false;
+    confirmation.innerHTML='<p class="eyebrow">ORDER RECEIVED</p><h2>Thank you, '+safe(name)+'.</h2><p>Your order has been recorded successfully.</p><div class="order-reference-card"><span>YOUR ORDER REFERENCE</span><strong>'+safe(result.orderReference)+'</strong><span class="order-status-pending">Pending confirmation</span></div><p>Our team will review your items, confirm availability, pricing and delivery details, then update your order.</p><p class="cart-disclaimer">Payment is due after delivery. Keep your order reference and phone number to track progress.</p><a class="button button-dark confirmation-whatsapp" href="'+whatsappUrl(submittedMessage)+'" target="_blank" rel="noopener">Send order details on WhatsApp ↗</a><a class="button button-outline" href="#track-order">Track your order</a><button type="button" class="button button-outline" id="confirmation-done">Continue shopping</button>';
+    $("confirmation-done").addEventListener("click",()=>{confirmation.hidden=true;$("cart-items").hidden=false;$("cart-panel").querySelector(".cart-bottom").hidden=false;closeCart()});
   }catch(error){alert(error.message||"We couldn't submit your order. Please try again.")}
   finally{button.disabled=false;button.innerHTML='Send all items to WhatsApp <span>→</span>'}
 });
