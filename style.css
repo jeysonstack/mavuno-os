@@ -205,3 +205,14 @@ main > section[id]:target {
   .category-choice { min-height: 116px; border-radius: 18px; }
   .category-choice .category-copy { left: 20px; }
 }
+
+
+/* Customer order receipt shown immediately after a successful checkout. */
+.order-confirmation{padding:24px;overflow-y:auto;max-height:calc(100vh - 120px)}
+.order-confirmation[hidden]{display:none}
+.order-confirmation h2{margin:8px 0 12px}
+.order-reference-card{display:grid;gap:8px;padding:18px;margin:18px 0;border:1px solid var(--line,#d8ded5);border-radius:12px;background:var(--surface,#f6f7f3)}
+.order-reference-card>span:first-child{font-size:.72rem;letter-spacing:.12em;font-weight:700}
+.order-reference-card strong{font-size:1.4rem;letter-spacing:.04em}
+.order-status-pending{font-size:.86rem;font-weight:700}
+.order-confirmation .button{display:flex;justify-content:center;width:100%;margin-top:12px;text-decoration:none}
