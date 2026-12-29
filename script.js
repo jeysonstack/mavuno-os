@@ -56,10 +56,23 @@ function productCategoryMatches(product, category) {
   if (category === "Other") return !["fruit","fruits","vegetable","vegetables","herb","herbs"].includes(value);
   return value === category.toLowerCase() || value === category.toLowerCase().replace(/s$/,"");
 }
+let marketCategory = "All";
+let marketSearch = "";
+let marketPriceRanges = [];
+function productCategoryMatches(product, category) {
+  const value = String(product.category || "").toLowerCase();
+  const name = String(product.name || "").toLowerCase();
+  if (category === "All") return true;
+  if (category === "Organic") return Boolean(product.is_organic || product.organic);
+  if (category === "Other") return !/(fruit|vegetable|herb)/.test(value);
+  if (category === "Fruits") return /fruit/.test(value) || /(apple|banana|mango|orange|lemon|pineapple|watermelon|pawpaw|papaya|passion|avocado|berry|peach|grape)/.test(name);
+  if (category === "Vegetables") return /vegetable/.test(value) || /(potato|cabbage|carrot|pea|tomato|onion|spinach|kale|cucumber|broccoli|cauliflower|capsicum|garlic|ginger|beetroot|eggplant|lettuce)/.test(name);
+  return value === category.toLowerCase() || value === category.toLowerCase().replace(/s$/,"") || (category === "Herbs" && /herb/.test(value));
+}
 function renderProducts(products) {
   activeProducts = products || [];
-  const grid = $("product-grid");
-  if (!grid) return;
+  const mainGrid = $("product-grid"), fruitGrid = $("fruit-grid");
+  if (!mainGrid) return;
   let visibleProducts = activeProducts.filter(p => productCategoryMatches(p, marketCategory));
   if (marketSearch) visibleProducts = visibleProducts.filter(p => String(p.name || "").toLowerCase().includes(marketSearch));
   if (marketPriceRanges.length) visibleProducts = visibleProducts.filter(p => {
@@ -67,38 +80,28 @@ function renderProducts(products) {
     if (!Number.isFinite(price)) return false;
     return marketPriceRanges.some(range => range === "501+" ? price >= 501 : price >= Number(range.split("-")[0]) && price <= Number(range.split("-")[1]));
   });
-  const count = $("catalogue-count");
-  if (count) count.textContent = visibleProducts.length + (visibleProducts.length === 1 ? " product" : " products");
-  if (!visibleProducts.length) {
-    grid.innerHTML = '<div class="loading-card">No matching produce is listed right now. Try another category or contact our team.</div>';
-    return;
-  }
-  const descriptions = ["Carefully selected produce for everyday meals and business kitchens.","Freshly sourced and selected with quality in mind.","A versatile kitchen staple, brought to you with care.","A fresh highland favourite for homes and businesses.","Selected produce for your table and kitchen."];
-  grid.innerHTML = visibleProducts.map((p, index) => {
-    const key = String(p.id);
-    const productName = slug(p.name);
-    const aliases = { avocado:"avocados", greenpeas:"peas", pea:"peas", potato:"potatoes", cabbage:"cabbages", carrot:"carrots", tomato:"tomatoes", onion:"onions", banana:"bananas", mango:"mangoes", orange:"oranges", lemon:"lemons", pineapple:"pineapples", watermelon:"watermelons", cucumber:"cucumbers", broccoli:"broccoli", cauliflower:"cauliflower", pepper:"capsicum", greenpepper:"capsicum", bellpepper:"capsicum", sweetpotato:"sweetpotatoes", pawpaw:"pawpaw", papaya:"pawpaw", passionfruits:"passionfruit", aubergine:"eggplant", brinjal:"eggplant", lettuce:"lettuce", spinach:"spinach", sukumawiki:"kale" };
-    const imageKey = PRODUCT_IMAGES[productName] ? productName : (aliases[productName] || Object.keys(PRODUCT_IMAGES).find(key => productName.includes(key)) || (productName.includes("pea") ? "peas" : productName.includes("avocado") ? "avocados" : null));
-    const image = PRODUCT_IMAGES[imageKey] || "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=85";
-    const selectedPrice = cataloguePriceType === "Wholesale" ? p.wholesalePrice : p.price;
-    const price = selectedPrice == null ? "Price on enquiry" : `KSh ${Number(selectedPrice).toLocaleString("en-KE")}/${safe(p.unit || "unit")}`;
-    const categoryLabel = safe(p.category || "Mavuno selection");
+  const fruitProducts = visibleProducts.filter(p => productCategoryMatches(p, "Fruits"));
+  const featuredProducts = visibleProducts.filter(p => !productCategoryMatches(p, "Fruits"));
+  const descriptions = ["Fresh and locally sourced","Sweet and fresh","Rich in nutrients","Crisp and fresh","Antioxidant rich","Naturally sweet"];
+  const aliases = {avocado:"avocados",greenpeas:"peas",pea:"peas",potato:"potatoes",cabbage:"cabbages",carrot:"carrots",tomato:"tomatoes",onion:"onions",banana:"bananas",mango:"mangoes",orange:"oranges",lemon:"lemons",pineapple:"pineapples",watermelon:"watermelons",cucumber:"cucumbers",broccoli:"broccoli",cauliflower:"cauliflower",pepper:"capsicum",greenpepper:"capsicum",bellpepper:"capsicum",sweetpotato:"sweetpotatoes",pawpaw:"pawpaw",papaya:"pawpaw",passionfruits:"passionfruit",aubergine:"eggplant",brinjal:"eggplant",lettuce:"lettuce",spinach:"spinach",sukumawiki:"kale"};
+  const card = (p,index) => {
+    const key=String(p.id), nameSlug=slug(p.name);
+    const imageKey=PRODUCT_IMAGES[nameSlug]?nameSlug:(aliases[nameSlug]||Object.keys(PRODUCT_IMAGES).find(k=>nameSlug.includes(k))||(nameSlug.includes("pea")?"peas":null));
+    const image=PRODUCT_IMAGES[imageKey]||"https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=85";
+    const amount=cataloguePriceType==="Wholesale"?p.wholesalePrice:p.price;
+    const price=amount==null?"Price on enquiry":"KSh "+Number(amount).toLocaleString("en-KE");
+    const organic=p.is_organic||p.organic;
     return `<article class="product-card">
-      <div class="product-image-wrap"><img src="${image}" alt="${safe(p.name)}" loading="lazy"><span class="product-tag">FRESH FROM MAVUNO</span></div>
-      <div class="product-info"><div class="product-name-price"><h3>${safe(p.name)}</h3><strong>${price}</strong></div><p>${descriptions[index % descriptions.length]}</p>
-      <div class="product-meta"><span class="product-category-label">${categoryLabel}</span><button type="button" class="add-button" data-add="${safe(key)}">Add to basket +</button></div></div>
+      <div class="product-image-wrap"><img src="${image}" alt="${safe(p.name)}" loading="lazy"></div>
+      <div class="product-info"><div class="product-name-price"><h3>${safe(p.name)}</h3><strong>${price}</strong></div>
+      <p>${descriptions[index%descriptions.length]}</p>
+      <div class="product-meta"><span class="product-review">★ <span>4.8 | 200 Reviews</span></span><span class="product-leaf">♧</span><span class="product-organic">${organic?"Organic":"Fresh"}</span><button type="button" class="add-button" data-add="${safe(key)}" aria-label="Add ${safe(p.name)} to basket">+</button></div></div>
     </article>`;
-  }).join("");
-  grid.querySelectorAll("[data-add]").forEach(button => button.addEventListener("click", () => {
-    const product = visibleProducts.find(p => String(p.id) === button.dataset.add);
-    if (!product) return;
-    const current = cart.get(String(product.id));
-    cart.set(String(product.id), {product, quantity:(current?.quantity || 0)+1,type:"product"});
-    renderCart();
-    button.textContent = "Added ✓";
-    button.disabled = true;
-    setTimeout(() => { button.textContent = "Add to basket +"; button.disabled = false; }, 900);
-  }));
+  };
+  const renderGrid=(grid,list,empty)=>{if(!grid)return;grid.innerHTML=list.length?list.map(card).join(""):`<div class="loading-card">${empty}</div>`;grid.querySelectorAll("[data-add]").forEach(button=>button.addEventListener("click",()=>{const product=list.find(p=>String(p.id)===button.dataset.add);if(!product)return;const current=cart.get(String(product.id));cart.set(String(product.id),{product,quantity:(current?.quantity||0)+1,type:"product"});renderCart();button.textContent="✓";button.disabled=true;setTimeout(()=>{button.textContent="+";button.disabled=false},900)}));};
+  renderGrid(mainGrid,featuredProducts.slice(0,6),"No featured produce matches your filters.");
+  renderGrid(fruitGrid,fruitProducts.slice(0,6),"No fruits currently match your filters.");
+  const count=$("catalogue-count");if(count)count.textContent=visibleProducts.length+" products";
 }
 function cartItemPrice(product,type,orderType) {
   const value = type==="pack"
@@ -202,6 +205,7 @@ $("tracking-form")?.addEventListener("submit",async e=>{
   }catch(err){out.textContent=err.message||"Unable to check order."}finally{btn.disabled=false}
 });
 async function loadProducts(){
+  renderProducts(FALLBACK_PRODUCTS);
   const config=window.MAVUNO_SUPABASE_CONFIG;
   if(window.supabase?.createClient && config?.url && config?.anonKey){
     try{
@@ -232,7 +236,6 @@ async function loadProducts(){
       return;
     }catch(error){console.warn("Live Mavuno catalogue unavailable.",error.message)}
   }
-  renderProducts(FALLBACK_PRODUCTS);
   document.querySelectorAll("[data-pack]").forEach(button=>button.addEventListener("click",()=>{
     const pack={id:"enquiry-"+slug(button.dataset.pack),name:button.dataset.pack+" Pack",unit:"pack",price:null,wholesale_price:null};
     const key="pack:"+pack.id,current=cart.get(key);
