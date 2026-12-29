@@ -50,14 +50,13 @@ const whatsappUrl = message => {
   const text = encodeURIComponent(message);
   return /^254\d{9}$/.test(WHATSAPP_NUMBER) ? `https://wa.me/${WHATSAPP_NUMBER}?text=${text}` : `https://wa.me/?text=${text}`;
 };
-let marketCategory = ["Organic","Fruits","Vegetables","Herbs","Other"].includes(categoryFilter) ? categoryFilter : "All";
+let marketCategory = ["Fruits","Vegetables","Herbs","Other"].includes(categoryFilter) ? categoryFilter : "All";
 let marketSearch = "";
 let marketPriceRanges = [];
 function productCategoryMatches(product, category) {
   const value = String(product.category || "").toLowerCase();
   const name = String(product.name || "").toLowerCase();
   if (category === "All") return true;
-  if (category === "Organic") return Boolean(product.is_organic || product.organic);
   if (category === "Other") return !productCategoryMatches(product, "Fruits") && !productCategoryMatches(product, "Vegetables") && !productCategoryMatches(product, "Herbs");
   if (category === "Fruits") return /fruit/.test(value) || /(apple|banana|mango|orange|lemon|pineapple|watermelon|pawpaw|papaya|passion|avocado|berry|peach|grape)/.test(name);
   if (category === "Vegetables") return /vegetable/.test(value) || /(potato|cabbage|carrot|pea|tomato|onion|spinach|kale|cucumber|broccoli|cauliflower|capsicum|garlic|ginger|beetroot|eggplant|lettuce)/.test(name);
