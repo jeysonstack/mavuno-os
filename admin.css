@@ -34,3 +34,56 @@
 /* Keep the management navigation visible while the main dashboard scrolls. */
 @media (min-width:801px){body{align-items:flex-start}.sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavior:contain}.main{min-width:0;align-self:flex-start}}
 @media (max-width:800px){.sidebar{position:static;height:auto;overflow:visible}}
+
+
+/* Mavuno management refresh — clean blue ERP inspired by the approved reference. */
+:root{--green:#1768b5;--dark:#182536;--gold:#75b8f0;--cream:#f4f7fb;--line:#e4eaf2;--muted:#68788c}
+body{background:#f4f7fb;color:#182536;font-family:Inter,Arial,sans-serif}
+.sidebar{background:#1768b5;color:#fff;width:252px;padding:26px 17px;box-shadow:4px 0 18px #183d6410}
+.brand{font-size:19px;letter-spacing:1.7px;padding:5px 11px 30px}
+.brand span{color:#c9e5ff;letter-spacing:3px}
+.brand small{color:#e0efff;letter-spacing:1.5px}
+.sidebar nav{gap:5px}
+.nav-link,.back-link{color:#e7f2ff;border-radius:7px;padding:12px 13px;font-size:13px;transition:background .18s ease,color .18s ease}
+.nav-link:hover,.nav-link.active{background:#ffffff24;color:#fff}
+.back-link{border-top:1px solid #ffffff30;border-radius:0;margin-top:auto;padding-top:18px}
+.main{width:min(1440px,100%);padding:34px clamp(18px,3.5vw,48px);max-width:none}
+.topbar{margin-bottom:25px;gap:20px}
+.topbar h1{font:700 clamp(27px,3.4vw,36px) Inter,Arial,sans-serif;color:#1c2d42;letter-spacing:-.8px}
+.eyebrow{color:#2879bf;letter-spacing:1.5px}
+.local-tag{background:#e5f1fc;color:#1768b5;border-radius:6px;font-weight:700}
+.stat,.panel{background:#fff;border:1px solid #e5ebf3;border-radius:11px;box-shadow:0 3px 14px #1e47700a}
+.stats{gap:16px;margin-bottom:19px}
+.stat{padding:20px 21px;min-height:118px}
+.stat span{font-size:12px;color:#6b7b8e;font-weight:600}
+.stat strong{font:700 27px Inter,Arial,sans-serif;color:#1c2d42;margin-top:13px;letter-spacing:-.5px}
+.stat small{display:block;color:#8a98a9;font-size:11px;margin-top:6px}
+.stat-highlight{border-color:#cfe4f8;background:linear-gradient(145deg,#fff,#f5faff)}
+.overview-grid{display:grid;grid-template-columns:minmax(260px,.82fr) minmax(380px,1.5fr);gap:17px;align-items:start}
+.panel{padding:21px;margin-bottom:18px}
+.panel-head{margin-bottom:17px}
+.panel h2,dialog h2{font:700 19px Inter,Arial,sans-serif;color:#1c2d42;letter-spacing:-.25px}
+.primary,.secondary,.icon-button{border-radius:6px;font-size:12px}
+.primary{background:#1768b5;color:#fff}
+.primary:hover{background:#0f5598}
+.secondary{background:#edf4fb;color:#245b8b}
+.secondary:hover{background:#deedfb}
+table{min-width:540px}
+th{color:#718198;font-size:10px}
+th,td{border-bottom:1px solid #edf1f6}
+td{color:#35465a}
+.status{background:#eaf3fc;color:#1768b5;border-radius:5px;font-weight:700}
+.notice{background:#edf5fc;border-left-color:#5ca3df;color:#52677e}
+.stock-watch-list{display:grid}
+.stock-watch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #edf1f6}
+.stock-watch-row:last-child{border-bottom:0}
+.stock-watch-row strong{display:block;color:#25384e;font-size:13px}
+.stock-watch-row small{display:block;color:#7b8999;font-size:11px;margin-top:5px}
+.stock-warning{font-size:10px;color:#a65a35;background:#fff1e9;padding:6px 8px;border-radius:5px;white-space:nowrap}
+.stock-clear{padding:20px 8px}
+.auth-panel h2,#org-setup h2{font-family:Inter,Arial,sans-serif;color:#1c2d42}
+.field input,.field select{border-color:#dce5ef;border-radius:6px}
+.field input:focus,.field select:focus{outline:2px solid #b8daf8;border-color:#4d98d7}
+@media(max-width:900px){.overview-grid{grid-template-columns:1fr}}
+@media(max-width:800px){.sidebar{width:100%;padding:14px 13px;box-shadow:none}.brand{padding:0 5px 13px}.sidebar nav{gap:5px}.nav-link{background:#ffffff12}.main{padding:22px 14px}.overview-grid{grid-template-columns:1fr}.panel{padding:17px}.topbar{align-items:flex-start}.account-actions{flex-wrap:wrap;justify-content:flex-end}}
+@media(max-width:440px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:14px;min-height:106px}.stat strong{font-size:21px}.panel-head{align-items:flex-start;flex-wrap:wrap}.panel h2{font-size:17px}}
