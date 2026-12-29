@@ -50,7 +50,7 @@ const whatsappUrl = message => {
   const text = encodeURIComponent(message);
   return /^254\d{9}$/.test(WHATSAPP_NUMBER) ? `https://wa.me/${WHATSAPP_NUMBER}?text=${text}` : `https://wa.me/?text=${text}`;
 };
-let marketCategory = ["Fruits","Vegetables","Herbs","Other"].includes(categoryFilter) ? categoryFilter : "All";
+let marketCategory = ["Organic","Fruits","Vegetables","Herbs","Other"].includes(categoryFilter) ? categoryFilter : "All";
 let marketSearch = "";
 let marketPriceRanges = [];
 function productCategoryMatches(product, category) {
@@ -58,7 +58,7 @@ function productCategoryMatches(product, category) {
   const name = String(product.name || "").toLowerCase();
   if (category === "All") return true;
   if (category === "Organic") return Boolean(product.is_organic || product.organic);
-  if (category === "Other") return !/(fruit|vegetable|herb)/.test(value);
+  if (category === "Other") return !productCategoryMatches(product, "Fruits") && !productCategoryMatches(product, "Vegetables") && !productCategoryMatches(product, "Herbs");
   if (category === "Fruits") return /fruit/.test(value) || /(apple|banana|mango|orange|lemon|pineapple|watermelon|pawpaw|papaya|passion|avocado|berry|peach|grape)/.test(name);
   if (category === "Vegetables") return /vegetable/.test(value) || /(potato|cabbage|carrot|pea|tomato|onion|spinach|kale|cucumber|broccoli|cauliflower|capsicum|garlic|ginger|beetroot|eggplant|lettuce)/.test(name);
   return value === category.toLowerCase() || value === category.toLowerCase().replace(/s$/,"") || (category === "Herbs" && /herb/.test(value));
@@ -70,8 +70,10 @@ function renderProducts(products) {
   let visibleProducts = activeProducts.filter(p => productCategoryMatches(p, marketCategory));
   if (marketSearch) visibleProducts = visibleProducts.filter(p => String(p.name || "").toLowerCase().includes(marketSearch));
   if (marketPriceRanges.length) visibleProducts = visibleProducts.filter(p => {
-    const price = Number(cataloguePriceType === "Wholesale" ? p.wholesalePrice : p.price);
-    if (!Number.isFinite(price)) return false;
+    const rawPrice = cataloguePriceType === "Wholesale" ? p.wholesalePrice : p.price;
+    if (rawPrice == null || rawPrice === "") return false;
+    const price = Number(rawPrice);
+    if (!Number.isFinite(price) || price <= 0) return false;
     return marketPriceRanges.some(range => range === "501+" ? price >= 501 : price >= Number(range.split("-")[0]) && price <= Number(range.split("-")[1]));
   });
   const fruitProducts = visibleProducts.filter(p => productCategoryMatches(p, "Fruits"));
@@ -164,7 +166,7 @@ $("checkout").addEventListener("click",async()=>{
   try{
     const response=await fetch(config.url+"/functions/v1/mavuno-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({customerName:name,customerPhone:phone,customerType:orderType,deliveryAddress:location,deliveryInstructions,deliveryLatitude:lat,deliveryLongitude:lng,requestedDeliveryDate:date,paymentMethod,items:entries.map(({product,quantity,type})=>({type:type||"product",id:String(product.id),quantity}))})});
     const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"We couldn't submit your order.");
-    const submittedMessage=orderMessage+"\\n\\nOrder reference: "+result.orderReference+"\\nStatus: Pending confirmation\\nYour order has been recorded. Mavuno will confirm availability, pricing and delivery details.";
+    const submittedMessage=orderMessage+"\n\nOrder reference: "+result.orderReference+"\nStatus: Pending confirmation\nYour order has been recorded. Mavuno will confirm availability, pricing and delivery details.";
     cart.clear();renderCart();window.MAVUNO_DELIVERY_PIN=null;
     const confirmation=$("order-confirmation");
     $("cart-items").hidden=true;
