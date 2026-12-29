@@ -462,3 +462,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .hero-content{padding:56px 0 100px}
 .intro:target{width:min(1440px,94vw);margin:0 auto}
 @media(max-width:650px){.hero{width:calc(100% - 16px);min-height:0}.hero-content{padding:36px 7% 90px}.hero h1{font-size:36px}.hero-copy{font-size:14px}.intro:target{width:calc(100% - 16px)}}
+
+/* Customer contact and social links */
+.contact-links{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:20px}
+.contact-links a{color:#f3e6c9;font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.contact-links a:hover{color:#fff}
+.footer-bottom{flex-wrap:wrap;gap:12px 22px}
+@media(max-width:600px){.contact-links{display:grid;gap:10px}.contact-links a{font-size:12px}}
