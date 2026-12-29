@@ -325,3 +325,32 @@ body[data-category] .packs-section{display:block}
  .marketplace-product-grid .add-button{width:100%;padding:8px 5px}
  .catalogue-count{font-size:9px}
 }
+
+
+/* Reference-match pass: produce-photo surround + centred catalogue panel */
+.announcement{display:none!important}
+html{background:#102a20}
+body{min-height:100vh;margin:0;padding:clamp(18px,4.2vw,58px) 0;background:linear-gradient(rgba(16,42,32,.18),rgba(16,42,32,.18)),url("https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=2200&q=88") center center/cover fixed}
+.marketplace-header{width:min(1440px,92vw);max-width:1440px;min-height:92px;margin:0 auto;padding:15px clamp(20px,3vw,44px);box-sizing:border-box;grid-template-columns:minmax(185px,245px) minmax(260px,1fr) minmax(175px,220px) auto;gap:22px;border-radius:20px 20px 0 0;border:1px solid rgba(255,255,255,.55);box-shadow:0 12px 36px rgba(7,22,15,.16);position:relative;z-index:2}
+.marketplace-header .brand{min-width:0}.marketplace-header .brand-mark{width:52px;height:52px}
+.marketplace-header .main-nav,.marketplace-header .menu-toggle{display:none!important}
+.marketplace-header .cart-trigger{font-size:0;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;position:relative}
+.marketplace-header .cart-trigger:before{content:"♙";font-size:22px;color:white}
+.marketplace-header .cart-trigger span{position:absolute;top:-3px;right:-4px;min-width:17px;height:17px;padding:0 3px;display:grid;place-items:center;font-size:9px;border-radius:50%}
+.market-search{height:46px;background:#fff;border-color:#efeee8}.market-location{min-height:46px;box-sizing:border-box}
+main{width:100%;margin:0;padding:0}
+.produce-section.marketplace-section{width:min(1440px,92vw);max-width:1440px;box-sizing:border-box;margin:0 auto clamp(18px,4.2vw,58px);padding:24px clamp(20px,3vw,44px) 34px;min-height:calc(100vh - 165px);background:#fbfaf6;border-radius:0 0 20px 20px;box-shadow:0 18px 42px rgba(7,22,15,.18);border:1px solid rgba(255,255,255,.55);border-top:0}
+.marketplace-layout{grid-template-columns:218px minmax(0,1fr);gap:24px}
+.marketplace-toolbar{padding:0;margin:0 0 16px;min-height:34px}.marketplace-feature-pills{gap:8px}
+.feature-pill{padding:7px 13px;font-size:9px}.price-mode{font-size:8px}
+.category-tabs{padding-bottom:17px;gap:7px}.category-tab{padding:8px 13px;font-size:10px}
+.catalogue-title-row{margin:0 0 13px}.catalogue-title-row .eyebrow{font-size:8px;letter-spacing:1.5px}.catalogue-title-row h2{font-size:26px}
+.marketplace-product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.marketplace-product-grid .product-image-wrap{height:clamp(125px,12vw,165px)}
+.marketplace-product-grid .product-info{padding:11px 12px 12px}.marketplace-product-grid .product-info p{font-size:9px;min-height:26px;margin:5px 0 9px}
+.product-name-price h3{font-size:13px}.product-name-price strong{font-size:11px}
+.marketplace-product-grid .add-button{padding:7px 9px;font-size:8px}
+.catalogue-sidebar{padding:17px 15px;border-radius:12px}.sidebar-heading{font-size:12px;padding-bottom:14px}
+.filter-group{padding:13px 0 11px}.filter-group h3{font-size:10px}.filter-group label{font-size:10px;margin:7px 0}.sidebar-note{font-size:9px}
+@media(max-width:1050px){body{padding:16px 0}.marketplace-header{width:94vw;grid-template-columns:minmax(150px,190px) minmax(160px,1fr) auto;gap:12px}.market-location{display:none}.marketplace-header .cart-trigger{display:grid}.produce-section.marketplace-section{width:94vw;padding:20px}.marketplace-layout{grid-template-columns:190px minmax(0,1fr);gap:14px}.marketplace-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){body{padding:10px 0;background-attachment:scroll}.marketplace-header{width:calc(100% - 20px);min-height:66px;padding:9px 12px;grid-template-columns:minmax(0,1fr) auto;gap:8px;border-radius:14px 14px 0 0}.marketplace-header .brand{gap:6px}.marketplace-header .brand-mark{width:36px;height:36px}.marketplace-header .brand-name{font-size:10px}.marketplace-header .cart-trigger{width:38px;height:38px}.market-search{grid-column:1/-1;grid-row:2;height:39px}.produce-section.marketplace-section{width:calc(100% - 20px);margin-bottom:10px;padding:13px 12px 24px;border-radius:0 0 14px 14px}.marketplace-toolbar{align-items:center;flex-direction:row;gap:8px;margin-bottom:12px}.marketplace-feature-pills{flex-wrap:nowrap;overflow-x:auto}.feature-pill{white-space:nowrap;padding:7px 9px;font-size:8px}.price-mode{white-space:nowrap;gap:4px}.price-mode select{padding:6px 7px;font-size:9px}.marketplace-layout{display:block}.catalogue-sidebar{margin-bottom:12px;padding:10px 12px}.filter-group{display:none}.filter-group:first-of-type{display:flex}.category-tabs{padding-bottom:12px}.marketplace-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.marketplace-product-grid .product-image-wrap{height:112px}.marketplace-product-grid .product-info{padding:8px}.marketplace-product-grid .product-info p{font-size:8px;min-height:32px}.marketplace-product-grid .product-meta{gap:6px}}
