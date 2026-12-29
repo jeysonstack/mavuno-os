@@ -178,10 +178,6 @@ if(menuToggle&&mainNav){
     if(target)document.body.removeAttribute("data-category");
   }));
 }
-  if(location.hash!==targetId)history.pushState(null,"",targetId);
-  event.preventDefault();
-  target.scrollIntoView({behavior:"smooth",block:"start"});
-}));
 window.MAVUNO_DELIVERY_PIN=null;
 $("get-location")?.addEventListener("click",()=>{
   const note=$("delivery-coordinates");
