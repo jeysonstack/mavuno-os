@@ -13,3 +13,84 @@
 .cart-disclaimer{color:#5a5f56}
 .site-footer>p,.footer-bottom{color:#5a5f56}
 .section-kicker{color:#6b6f63}
+
+
+/* Mavuno values section: crisp, responsive and readable on every screen */
+.values{
+  position:relative;
+  isolation:isolate;
+  width:100%;
+  overflow:hidden;
+  background:linear-gradient(135deg,#102a20 0%,#183d2e 100%) !important;
+  color:#f5f2e9;
+  padding:clamp(64px,7vw,104px) clamp(22px,7.5vw,120px);
+}
+.values::before,.values::after{content:none !important;}
+.values .section-kicker{color:#d8c18e !important;letter-spacing:2px;}
+.values .value-grid{
+  width:100%;
+  max-width:1320px;
+  margin:clamp(28px,3.5vw,48px) auto 0;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(22px,3vw,46px);
+}
+.values .value-grid article{
+  min-width:0;
+  border-top:1px solid rgba(245,242,233,.38);
+  padding:20px 0 0;
+}
+.values .value-number{color:#d8bd81;font-size:11px;}
+.values .value-grid h3{
+  color:#fff8e9 !important;
+  font-size:clamp(21px,2vw,27px);
+  line-height:1.25;
+  margin:18px 0 10px;
+  overflow-wrap:break-word;
+}
+.values .value-grid p{
+  color:#e3e8df !important;
+  font-size:clamp(14px,1.05vw,16px);
+  line-height:1.75;
+  max-width:34ch;
+  margin:0;
+}
+@media (min-width:1400px){
+  .values .value-grid{gap:56px;}
+}
+@media (min-width:651px) and (max-width:900px){
+  .values{padding:70px 6%;}
+  .values .value-grid{gap:24px;}
+  .values .value-grid h3{font-size:21px;}
+}
+@media (max-width:650px){
+  .values{
+    width:100%;
+    margin:0;
+    padding:48px 22px 54px;
+    background:#102a20 !important;
+  }
+  .values .section-kicker{font-size:10px;line-height:1.5;}
+  .values .value-grid{
+    grid-template-columns:minmax(0,1fr);
+    gap:0;
+    margin-top:24px;
+  }
+  .values .value-grid article{
+    padding:17px 0 19px;
+  }
+  .values .value-grid h3{
+    font-size:clamp(21px,6vw,25px);
+    margin:9px 0 6px;
+    line-height:1.25;
+  }
+  .values .value-grid p{
+    max-width:42ch;
+    font-size:14px;
+    line-height:1.65;
+  }
+}
+@media (max-width:360px){
+  .values{padding-inline:18px;}
+  .values .value-grid p{font-size:13px;}
+}
