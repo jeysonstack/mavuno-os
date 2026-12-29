@@ -54,12 +54,6 @@ let marketCategory = ["Fruits","Vegetables","Herbs","Other"].includes(categoryFi
 let marketSearch = "";
 let marketPriceRanges = [];
 function productCategoryMatches(product, category) {
-  if (category === "All") return true;
-  const value = String(product.category || "").toLowerCase();
-  if (category === "Other") return !["fruit","fruits","vegetable","vegetables","herb","herbs"].includes(value);
-  return value === category.toLowerCase() || value === category.toLowerCase().replace(/s$/,"");
-}
-function productCategoryMatches(product, category) {
   const value = String(product.category || "").toLowerCase();
   const name = String(product.name || "").toLowerCase();
   if (category === "All") return true;
@@ -249,16 +243,29 @@ async function loadProducts(){
 $("filter-toggle")?.addEventListener("click", () => $("catalogue-sidebar")?.classList.toggle("filters-open"));
 const searchBox = $("product-search");
 searchBox?.addEventListener("input", () => { marketSearch = searchBox.value.trim().toLowerCase(); renderProducts(activeProducts); });
+function syncActiveCategoryUI(category) {
+  document.querySelectorAll("[data-market-category]").forEach(item => {
+    const matches = item.dataset.marketCategory === category;
+    item.classList.toggle("active", item.classList.contains("feature-pill") && matches);
+    item.classList.toggle("selected", item.classList.contains("category-tab") && matches);
+  });
+}
 document.querySelectorAll("[data-market-category]").forEach(button => button.addEventListener("click", () => {
-  marketCategory = button.dataset.marketCategory;
-  document.querySelectorAll("[data-market-category]").forEach(item => item.classList.toggle("selected", item === button));
-  document.querySelectorAll("[data-category-filter]").forEach(input => input.checked = input.dataset.categoryFilter === marketCategory);
+  marketCategory = button.dataset.marketCategory || "All";
+  document.querySelectorAll("[data-category-filter]").forEach(input => { input.checked = false; });
+  syncActiveCategoryUI(marketCategory);
   renderProducts(activeProducts);
 }));
 document.querySelectorAll("[data-category-filter]").forEach(input => input.addEventListener("change", () => {
-  const checked = [...document.querySelectorAll("[data-category-filter]:checked")].map(item => item.dataset.categoryFilter);
-  marketCategory = checked.length === 1 ? checked[0] : "All";
-  document.querySelectorAll("[data-market-category]").forEach(item => item.classList.toggle("selected", item.dataset.marketCategory === marketCategory));
+  if (input.checked) {
+    document.querySelectorAll("[data-category-filter]").forEach(other => {
+      if (other !== input) other.checked = false;
+    });
+    marketCategory = input.dataset.categoryFilter || "All";
+  } else {
+    marketCategory = "All";
+  }
+  syncActiveCategoryUI(marketCategory);
   renderProducts(activeProducts);
 }));
 document.querySelectorAll("[data-price-filter]").forEach(input => input.addEventListener("change", () => {
@@ -271,5 +278,6 @@ document.querySelectorAll('input[name="market-order-type"]').forEach(input => in
   const orderType = $("order-type"); if (orderType) orderType.value = cataloguePriceType;
   renderProducts(activeProducts); renderCart();
 }));
+syncActiveCategoryUI(marketCategory);
 renderCart();
 loadProducts();
