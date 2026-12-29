@@ -6,17 +6,16 @@
 <title>Mavuno Highlands | Fresh from the highlands. Direct to you.</title>
 <meta property="og:type" content="website"><meta property="og:title" content="Mavuno Highlands"><meta property="og:description" content="Fresh fruits and vegetables for homes and businesses. Fresh from the highlands. Direct to you."><meta property="og:url" content="https://jeysonstack.github.io/mavuno-os/"><meta property="og:image" content="https://jeysonstack.github.io/mavuno-os/Mavuno%20Highlands%20Fresh%20Produce%20Badge.png"><link rel="canonical" href="https://jeysonstack.github.io/mavuno-os/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=marketplace-precision-2">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=reference-match-3">
 </head>
 <body>
 <div class="announcement">FRESH FROM KENYA'S HIGHLANDS <span>•</span> QUALITY YOU CAN COUNT ON</div>
 <header class="site-header marketplace-header">
-<a class="brand" href="#produce" aria-label="Mavuno Highlands home"><img src="Mavuno%20Highlands%20Fresh%20Produce%20Badge.png" alt="" class="brand-mark"><span class="brand-name">MAVUNO <small>HIGHLANDS</small></span></a>
+<a class="brand" href="#produce" aria-label="Mavuno Highlands home"><img src="https://raw.githubusercontent.com/jeysonstack/mavuno-os/main/Mavuno%20Highlands%20Fresh%20Produce%20Badge.png" alt="Mavuno Highlands" class="brand-mark"><span class="brand-name">MAVUNO <small>HIGHLANDS</small></span></a>
 <label class="market-search" for="product-search"><span aria-hidden="true">⌕</span><input id="product-search" type="search" placeholder="Search fresh produce..." autocomplete="off"></label>
-<div class="market-location" aria-label="Mavuno dispatch location"><span aria-hidden="true">⌖</span><span><small>SHOPPING FROM</small><strong>Gitaru, Kiambu</strong></span></div>
-<button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-<nav class="main-nav" id="main-nav"><a href="#produce">Shop</a><a href="#story">Our story</a><a href="#packs">Packs</a><a href="#track-order">Track order</a><a href="#contact">Contact</a></nav>
-<button class="cart-trigger" id="cart-open" aria-label="Open shopping basket">Basket <span id="cart-count">0</span></button>
+<div class="market-location" aria-label="Mavuno dispatch location"><span aria-hidden="true">⌖</span><span><small>SHOPPING FROM:</small><strong>Gitaru, Kiambu</strong></span><span class="location-chevron">⌄</span></div>
+<a class="market-account" href="#contact" aria-label="Customer account">♙</a>
+<button class="cart-trigger" id="cart-open" aria-label="Open shopping basket"><span class="cart-symbol">🛒</span><b id="cart-count">0</b></button>
 </header>
 <main>
 <section class="hero" id="home"><div class="hero-image" role="img" aria-label="Fresh vegetables harvested from a farm"></div><div class="hero-shade"></div>
@@ -26,46 +25,50 @@
 <section class="intro section-pad" id="story"><div class="section-kicker">01 / WHO WE ARE</div><div class="intro-main"><p class="eyebrow">A BETTER WAY TO SOURCE FRESH</p><h2>Rooted in the land.<br><em>Driven by quality.</em></h2></div>
 <div class="intro-aside"><p>Mavuno Highlands connects quality produce with households, retailers and food businesses. We believe the journey from farm to customer should feel dependable, considered and straightforward.</p><a class="text-link dark-link" href="#contact">Get to know us <span>→</span></a></div></section>
 <section class="produce-section marketplace-section" id="produce">
-
-<div class="marketplace-layout">
-<aside class="catalogue-sidebar" aria-label="Filter products">
-<div class="sidebar-heading"><strong>Filter and Sort</strong><span>☷</span></div>
-<div class="filter-group"><h3>Product categories</h3>
-<label><input type="checkbox" data-category-filter="Fruits"> Fruits</label>
-<label><input type="checkbox" data-category-filter="Vegetables"> Vegetables</label>
-<label><input type="checkbox" data-category-filter="Herbs"> Herbs</label>
-<label><input type="checkbox" data-category-filter="Other"> Other produce</label>
+<aside class="catalogue-sidebar" aria-label="Filter and sort products">
+<div class="sidebar-heading"><strong>Filter and Sort</strong><span aria-hidden="true">▽</span></div>
+<div class="filter-group"><h3>Product Categories</h3>
+<label><input type="checkbox" data-category-filter="Organic"><span class="filter-emoji">🌿</span> Organic</label>
+<label><input type="checkbox" data-category-filter="Fruits">🍎 Fruits</label>
+<label><input type="checkbox" data-category-filter="Vegetables">🥕 Vegetables</label>
+<label><input type="checkbox" data-category-filter="Herbs">🌱 Herbs</label>
 </div>
-<div class="filter-group"><h3>Price range</h3>
+<div class="filter-group"><h3>Price Range</h3>
 <label><input type="checkbox" data-price-filter="0-100"> KSh 0 – 100</label>
 <label><input type="checkbox" data-price-filter="101-300"> KSh 101 – 300</label>
 <label><input type="checkbox" data-price-filter="301-500"> KSh 301 – 500</label>
 <label><input type="checkbox" data-price-filter="501+"> KSh 501+</label>
 </div>
-<div class="filter-group"><h3>Order type</h3>
-<label><input type="radio" name="market-order-type" value="Retail" checked> Retail</label>
-<label><input type="radio" name="market-order-type" value="Wholesale"> Wholesale</label>
+<div class="filter-group"><h3>Seasonal Product</h3>
+<label><input type="checkbox" checked> Spring</label>
+<label><input type="checkbox"> Summer</label>
+<label><input type="checkbox"> Autumn</label>
+<label><input type="checkbox"> Winter</label>
 </div>
-<div class="sidebar-note">Fresh produce, carefully selected by Mavuno Highlands.</div>
+<div class="filter-group"><h3>Product Availability</h3>
+<label><input type="checkbox" checked> In Stock Only</label>
+</div>
 </aside>
 <div class="marketplace-products">
-<div class="marketplace-toolbar">
-<div class="marketplace-feature-pills"><span class="feature-pill active">✦ Fresh picks</span><span class="feature-pill">Mavuno Highlands</span><span class="feature-pill">Retail & wholesale</span></div>
-<label class="price-mode" for="catalogue-price-type"><span>PRICE LIST</span><select id="catalogue-price-type"><option value="Retail">Retail</option><option value="Wholesale">Wholesale</option></select></label>
+<div class="market-feature-row" aria-label="Featured collections">
+<button type="button" class="feature-pill active" data-market-category="All">🌿 Organic</button>
+<button type="button" class="feature-pill" data-market-category="Fruits">🍎 Fruits</button>
+<button type="button" class="feature-pill" data-market-category="Vegetables">🥕 Veggies</button>
 </div>
 <nav class="category-tabs" aria-label="Product categories">
-<button type="button" class="category-tab selected" data-market-category="All">All products</button>
+<button type="button" class="category-tab selected" data-market-category="All">All Products</button>
 <button type="button" class="category-tab" data-market-category="Vegetables">Vegetables</button>
 <button type="button" class="category-tab" data-market-category="Fruits">Fruits</button>
 <button type="button" class="category-tab" data-market-category="Herbs">Herbs</button>
-<button type="button" class="category-tab" data-market-category="Other">Other</button>
-<a class="category-tab category-tab-link" href="#packs">Mavuno packs</a>
-<a class="category-tab category-tab-link" href="#contact">Bulk enquiries</a>
+<button type="button" class="category-tab" data-market-category="Other">Dairy & More</button>
+<a class="category-tab category-tab-link" href="#packs">Bulk Packs</a>
+<a class="category-tab category-tab-link" href="#contact">Special Offers</a>
+<a class="category-tab category-tab-link" href="#contact">Fresh Deals</a>
 </nav>
-<div class="catalogue-title-row"><div><p class="eyebrow">FRESH FROM THE HIGHLANDS</p><h2>Seasonal <em>featured</em></h2></div><span class="catalogue-count" id="catalogue-count">Loading produce…</span></div>
+<div class="catalogue-section-heading"><h2>Seasonal Featured</h2><a href="#contact">See all ›</a></div>
 <div class="product-grid marketplace-product-grid" id="product-grid"><div class="loading-card">Bringing the harvest together…</div></div>
-<div class="catalogue-foot"><span>Looking for a larger quantity?</span><a class="text-link dark-link" href="#contact">Talk to our team <span>→</span></a></div>
-</div>
+<div class="catalogue-section-heading fruit-section-heading"><h2>Fruits</h2><a href="#contact">See all ›</a></div>
+<div class="product-grid marketplace-product-grid fruit-product-grid" id="fruit-grid"><div class="loading-card">Loading fruits…</div></div>
 </div>
 </section>
 <section class="packs-section section-pad" id="packs"><div class="section-heading"><div><div class="section-kicker">03 / MAVUNO PACKS</div><p class="eyebrow">A FRESH SELECTION, YOUR WAY</p><h2>Choose your<br><em>produce pack.</em></h2></div><p class="heading-note">Choose Basic, Standard, Family or Signature. Pack contents and final pricing are confirmed with our team before payment.</p></div>
@@ -89,5 +92,5 @@
 <div class="cart-head"><div><p class="eyebrow">YOUR SELECTION</p><h2>Your basket</h2></div><button id="cart-close" class="icon-button" aria-label="Close basket">×</button></div>
 <div class="cart-items" id="cart-items"><p class="cart-empty">Your basket is waiting for something fresh.</p></div>
 <div class="cart-bottom"><div class="cart-total"><span>Items in your basket</span><strong id="cart-total">0 items</strong></div><div class="basket-subtotal"><span>Produce subtotal</span><strong id="basket-subtotal">Pending price confirmation</strong></div><div class="checkout-details"><label for="order-type">Order type</label><select id="order-type"><option value="Retail">Retail</option><option value="Wholesale">Wholesale</option></select><label for="customer-name">Your name / business</label><input id="customer-name" type="text" placeholder="Name or business name"><label for="customer-phone">Your phone number</label><input id="customer-phone" type="tel" placeholder="+254…"><label for="customer-location">Delivery location / address</label><input id="customer-location" type="text" placeholder="Town, area or delivery address" required><button type="button" class="button button-outline" id="get-location">Use my current location / map pin</button><small id="delivery-coordinates" class="cart-disclaimer">You can enter an address or share your GPS pin.</small><label for="delivery-instructions">Delivery instructions (optional)</label><input id="delivery-instructions" type="text" maxlength="350" placeholder="Landmark, gate or directions"><label for="delivery-date">Preferred delivery date</label><input id="delivery-date" type="date"><label for="payment-method">How would you like to pay?</label><select id="payment-method"><option value="Pay on delivery">Pay after delivery</option></select><p class="cart-disclaimer">Payment is made after delivery. Delivery is free within 6 km by road from our Gitaru dispatch base, then KSh 30 per additional kilometre. Our team confirms the driving distance and fee before dispatch.</p></div><button class="button button-dark checkout-button" id="checkout">Send all items to WhatsApp <span>→</span></button><p class="cart-disclaimer">Your order is recorded in the management system. After submitting, you can review your confirmation and send the order details to Mavuno on WhatsApp.</p></div><section id="order-confirmation" class="order-confirmation" hidden aria-live="polite"></section></aside>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="script.js?v=marketplace-precision-2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="script.js?v=reference-match-3"></script>
 </body></html>
