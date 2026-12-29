@@ -40,7 +40,6 @@ let activeProducts = [];
 let cataloguePriceType = "Retail";
 const categoryFilter = new URLSearchParams(window.location.search).get("category") || "All";
 document.body.dataset.category = "All";
-marketCategory = ["Fruits","Vegetables","Herbs","Other"].includes(categoryFilter) ? categoryFilter : "All";
 const $ = id => document.getElementById(id);
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug = value => String(value || "").toLowerCase().replace(/[^a-z]/g,"");
@@ -48,7 +47,7 @@ const whatsappUrl = message => {
   const text = encodeURIComponent(message);
   return /^254\d{9}$/.test(WHATSAPP_NUMBER) ? `https://wa.me/${WHATSAPP_NUMBER}?text=${text}` : `https://wa.me/?text=${text}`;
 };
-let marketCategory = "All";
+let marketCategory = ["Fruits","Vegetables","Herbs","Other"].includes(categoryFilter) ? categoryFilter : "All";
 let marketSearch = "";
 let marketPriceRanges = [];
 function productCategoryMatches(product, category) {
