@@ -56,9 +56,6 @@ function productCategoryMatches(product, category) {
   if (category === "Other") return !["fruit","fruits","vegetable","vegetables","herb","herbs"].includes(value);
   return value === category.toLowerCase() || value === category.toLowerCase().replace(/s$/,"");
 }
-let marketCategory = "All";
-let marketSearch = "";
-let marketPriceRanges = [];
 function productCategoryMatches(product, category) {
   const value = String(product.category || "").toLowerCase();
   const name = String(product.name || "").toLowerCase();
@@ -246,6 +243,7 @@ async function loadProducts(){
   }));
 }
 // Marketplace catalogue controls
+$("filter-toggle")?.addEventListener("click", () => $("catalogue-sidebar")?.classList.toggle("filters-open"));
 const searchBox = $("product-search");
 searchBox?.addEventListener("input", () => { marketSearch = searchBox.value.trim().toLowerCase(); renderProducts(activeProducts); });
 document.querySelectorAll("[data-market-category]").forEach(button => button.addEventListener("click", () => {
