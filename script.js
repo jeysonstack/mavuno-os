@@ -24,7 +24,7 @@ const PRODUCT_IMAGES = {
   garlic: "https://images.unsplash.com/photo-1540148426945-6cf22a6b2383?auto=format&fit=crop&w=900&q=85",
   ginger: "https://images.unsplash.com/photo-1615485500704-8e990f9900f3?auto=format&fit=crop&w=900&q=85",
   sweetpotatoes: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=900&q=85",
-  beetroot: "https://images.unsplash.com/photo-1593105544559-ecb03bf76f4a?auto=format&fit=crop&w=900&q=85",
+  beetroot: "https://images.unsplash.com/photo-1533231040102-5ec7a63e6d0a?auto=format&fit=crop&w=900&q=85",
   eggplant: "https://images.unsplash.com/photo-1659261200841-bc1c4b2c2e4d?auto=format&fit=crop&w=900&q=85",
   lettuce: "https://images.unsplash.com/photo-1556801712-76c8eb07bbc9?auto=format&fit=crop&w=900&q=85"
 };
@@ -83,13 +83,13 @@ function renderProducts(products) {
     const imageKey=PRODUCT_IMAGES[nameSlug]?nameSlug:(aliases[nameSlug]||Object.keys(PRODUCT_IMAGES).find(k=>nameSlug.includes(k))||(nameSlug.includes("pea")?"peas":null));
     const image=PRODUCT_IMAGES[imageKey]||"https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=85";
     const amount=cataloguePriceType==="Wholesale"?p.wholesalePrice:p.price;
-    const price=amount==null?"Price on enquiry":"KSh "+Number(amount).toLocaleString("en-KE");
+    const price=amount==null||Number(amount)<=0?"Price on enquiry":"KSh "+Number(amount).toLocaleString("en-KE");
     const organic=p.is_organic||p.organic;
     return `<article class="product-card">
-      <div class="product-image-wrap"><img src="${image}" alt="${safe(p.name)}" loading="lazy"></div>
+      <div class="product-image-wrap"><img src="${image}" alt="${safe(p.name)}" width="900" height="600" loading="lazy" decoding="async"></div>
       <div class="product-info"><div class="product-name-price"><h3>${safe(p.name)}</h3><strong>${price}</strong></div>
       <p>${descriptions[index%descriptions.length]}</p>
-      <div class="product-meta"><span class="product-review">★ <span>4.8 | 200 Reviews</span></span><span class="product-leaf">♧</span><span class="product-organic">${organic?"Organic":"Fresh"}</span><button type="button" class="add-button" data-add="${safe(key)}" aria-label="Add ${safe(p.name)} to basket">+</button></div></div>
+      <div class="product-meta"><span class="product-review">${safe(p.unit||"unit")}</span><span class="product-organic">${organic?"Organic":"Fresh"}</span><button type="button" class="add-button" data-add="${safe(key)}" aria-label="Add ${safe(p.name)} to basket">+</button></div></div>
     </article>`;
   };
   const renderGrid=(grid,list,empty)=>{if(!grid)return;grid.innerHTML=list.length?list.map(card).join(""):`<div class="loading-card">${empty}</div>`;grid.querySelectorAll("[data-add]").forEach(button=>button.addEventListener("click",()=>{const product=list.find(p=>String(p.id)===button.dataset.add);if(!product)return;const current=cart.get(String(product.id));cart.set(String(product.id),{product,quantity:(current?.quantity||0)+1,type:"product"});renderCart();button.textContent="✓";button.disabled=true;setTimeout(()=>{button.textContent="+";button.disabled=false},900)}));};
@@ -112,6 +112,7 @@ function renderCart() {
   const allPriced = priced.every(item=>item.unitPrice!=null);
   $("cart-count").textContent=count;
   $("cart-total").textContent=count+" item"+(count===1?"":"s");
+  const live=$("cart-live"); if(live) live.textContent=count?count+" item"+(count===1?"":"s")+" in your basket":"Your basket is empty";
   $("cart-items").innerHTML = priced.length ? priced.map(({product,quantity,type,unitPrice}) => `
     <div class="cart-row">
       <div class="cart-item-info"><strong>${safe(product.name)}</strong><small>${type==="pack"?"Mavuno Pack":"Produce"} · ${safe(product.unit||"unit")}</small><small class="cart-line-price">${unitPrice==null?"Price to be confirmed":"KSh "+unitPrice.toLocaleString("en-KE")+" each · KSh "+(unitPrice*quantity).toLocaleString("en-KE")}</small></div>
@@ -130,8 +131,20 @@ function renderCart() {
   if(subtotal) subtotal.textContent=allPriced?"KSh "+total.toLocaleString("en-KE"):"Pending price confirmation";
 }
 function changeQty(id,delta){const item=cart.get(id);if(!item)return;item.quantity+=delta;if(item.quantity<1)cart.delete(id);renderCart()}
-function openCart(){$("cart-panel").classList.add("open");$("cart-panel").setAttribute("aria-hidden","false");$("cart-overlay").hidden=false;document.body.classList.add("cart-open")}
-function closeCart(){$("cart-panel").classList.remove("open");$("cart-panel").setAttribute("aria-hidden","true");$("cart-overlay").hidden=true;document.body.classList.remove("cart-open")}
+let cartReturnFocus=null;
+function openCart(){cartReturnFocus=document.activeElement;$("cart-panel").classList.add("open");$("cart-panel").setAttribute("aria-hidden","false");$("cart-overlay").hidden=false;document.body.classList.add("cart-open");const first=$("cart-close");if(first)first.focus()}
+function closeCart(){$("cart-panel").classList.remove("open");$("cart-panel").setAttribute("aria-hidden","true");$("cart-overlay").hidden=true;document.body.classList.remove("cart-open");if(cartReturnFocus&&cartReturnFocus.focus)cartReturnFocus.focus()}
+document.addEventListener("keydown",e=>{
+  const panel=$("cart-panel");
+  if(!panel||!panel.classList.contains("open"))return;
+  if(e.key==="Escape"){e.preventDefault();closeCart();return}
+  if(e.key!=="Tab")return;
+  const focusable=[...panel.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
 $("cart-open").addEventListener("click",openCart);$("cart-close").addEventListener("click",closeCart);$("cart-overlay").addEventListener("click",closeCart);
 $("checkout").addEventListener("click",async()=>{
   const entries=[...cart.values()]; if(!entries.length)return;
@@ -139,12 +152,14 @@ $("checkout").addEventListener("click",async()=>{
   const pricedEntries=entries.map(({product,quantity,type})=>({product,quantity,type,unitPrice:cartItemPrice(product,type,orderType)}));
   const unavailable=pricedEntries.some(item=>item.unitPrice==null);
   const name=$("customer-name").value.trim(), phone=$("customer-phone").value.trim(), location=$("customer-location").value.trim(), date=$("delivery-date").value, paymentMethod=$("payment-method").value, deliveryInstructions=$("delivery-instructions").value.trim(), lat=window.MAVUNO_DELIVERY_PIN?.lat??null, lng=window.MAVUNO_DELIVERY_PIN?.lng??null;
-  if(!name||!phone||!location){alert("Please enter your name, phone number and delivery location.");return}
+  const formError=$("checkout-error");
+  if(!name||!phone||!location){if(formError){formError.textContent="Please enter your name, phone number and delivery location.";formError.hidden=false}const missing=!name?$("customer-name"):!phone?$("customer-phone"):$("customer-location");if(missing)missing.focus();return}
+  if(formError)formError.hidden=true;
   const itemLines=pricedEntries.map(item=>"- "+item.product.name+" × "+item.quantity+(item.unitPrice==null?" (price to confirm)":" — KSh "+(item.unitPrice*item.quantity).toLocaleString("en-KE"))).join("\n");
   const total=pricedEntries.every(item=>item.unitPrice!=null)?pricedEntries.reduce((sum,item)=>sum+item.unitPrice*item.quantity,0):null;
   const orderMessage=["Hello Mavuno Highlands, I'd like to place this order:","", "Order type: "+orderType,itemLines,"","Subtotal: "+(total==null?"Please confirm prices":"KSh "+total.toLocaleString("en-KE")),"Customer: "+name,"Phone: "+phone,"Delivery location: "+location,date?"Preferred delivery date: "+date:"",deliveryInstructions?"Delivery instructions: "+deliveryInstructions:"",lat!=null&&lng!=null?"Map pin: https://maps.google.com/?q="+lat+","+lng:"","Payment: "+paymentMethod,"Delivery fee: Please confirm using the agreed road-distance rate."].filter(Boolean).join("\n");
   const config=window.MAVUNO_SUPABASE_CONFIG;
-  if(!config?.url||!config?.anonKey){alert("Ordering is temporarily unavailable. Please contact Mavuno.");return}
+  if(!config?.url||!config?.anonKey){if(formError){formError.textContent="Ordering is temporarily unavailable. Please contact Mavuno on WhatsApp.";formError.hidden=false}return}
   const button=$("checkout");button.disabled=true;button.textContent="Submitting order…";
   try{
     const response=await fetch(config.url+"/functions/v1/mavuno-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({customerName:name,customerPhone:phone,customerType:orderType,deliveryAddress:location,deliveryInstructions,deliveryLatitude:lat,deliveryLongitude:lng,requestedDeliveryDate:date,paymentMethod,items:entries.map(({product,quantity,type})=>({type:type||"product",id:String(product.id),quantity}))})});
@@ -157,8 +172,8 @@ $("checkout").addEventListener("click",async()=>{
     confirmation.hidden=false;
     confirmation.innerHTML='<p class="eyebrow">ORDER RECEIVED</p><h2>Thank you, '+safe(name)+'.</h2><p>Your order has been recorded successfully.</p><div class="order-reference-card"><span>YOUR ORDER REFERENCE</span><strong>'+safe(result.orderReference)+'</strong><span class="order-status-pending">Pending confirmation</span></div><p>Our team will review your items, confirm availability, pricing and delivery details, then update your order.</p><p class="cart-disclaimer">Payment is due after delivery. Keep your order reference and phone number to track progress.</p><a class="button button-dark confirmation-whatsapp" href="'+whatsappUrl(submittedMessage)+'" target="_blank" rel="noopener">Send order details on WhatsApp ↗</a><a class="button button-outline" href="#track-order">Track your order</a><button type="button" class="button button-outline" id="confirmation-done">Continue shopping</button>';
     $("confirmation-done").addEventListener("click",()=>{confirmation.hidden=true;$("cart-items").hidden=false;$("cart-panel").querySelector(".cart-bottom").hidden=false;closeCart()});
-  }catch(error){alert(error.message||"We couldn't submit your order. Please try again.")}
-  finally{button.disabled=false;button.innerHTML='Send all items to WhatsApp <span>→</span>'}
+  }catch(error){if(formError){formError.textContent=error.message||"We couldn't submit your order. Please try again.";formError.hidden=false}else{alert(error.message||"We couldn't submit your order. Please try again.")}}
+  finally{button.disabled=false;button.innerHTML='Submit order <span>→</span>'}
 });
 $("contact-whatsapp").href=whatsappUrl("Hello Mavuno Highlands, I'd like to make an enquiry.");
 $("year").textContent=new Date().getFullYear();
@@ -241,7 +256,8 @@ async function loadProducts(){
   }));
 }
 // Marketplace catalogue controls
-$("filter-toggle")?.addEventListener("click", () => $("catalogue-sidebar")?.classList.toggle("filters-open"));
+$("filter-toggle")?.addEventListener("click", () => {const sidebar=$("catalogue-sidebar");const open=sidebar?.classList.toggle("filters-open");$("filter-toggle")?.setAttribute("aria-expanded",String(Boolean(open)))});
+document.querySelectorAll("[data-show-all]").forEach(link=>link.addEventListener("click",e=>{e.preventDefault();marketCategory=link.dataset.showAll==="fruits"?"Fruits":"All";syncActiveCategoryUI(marketCategory);renderProducts(activeProducts);document.getElementById("produce")?.scrollIntoView({behavior:"smooth",block:"start"})}));
 const searchBox = $("product-search");
 searchBox?.addEventListener("input", () => { marketSearch = searchBox.value.trim().toLowerCase(); renderProducts(activeProducts); });
 function syncActiveCategoryUI(category) {

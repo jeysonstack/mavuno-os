@@ -1,0 +1,12 @@
+{
+  "name": "Mavuno Highlands",
+  "short_name": "Mavuno",
+  "description": "Fresh fruits and vegetables from Kenya's highlands, for homes and businesses.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf6",
+  "theme_color": "#102a20",
+  "icons": [
+    { "src": "assets/badge.png", "sizes": "96x96", "type": "image/png" }
+  ]
+}

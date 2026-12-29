@@ -11,6 +11,8 @@ on:
       - "admin.js"
       - "admin.css"
       - "supabase-config.js"
+      - "manifest.webmanifest"
+      - "assets/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
@@ -42,15 +44,20 @@ jobs:
             "admin.js"
             "admin.css"
             "supabase-config.js"
-            "Mavuno Highlands Fresh Produce Badge.png"
+            "manifest.webmanifest"
+            "assets/badge.png"
+            "assets/badge.webp"
+            "assets/favicon-32.png"
+            "assets/overrides.css"
           )
           for path in "${files[@]}"; do
             encoded_path="${path// /%20}"
+            mkdir -p "_site/$(dirname "$path")"
             curl --fail --silent --show-error \
               -H "Authorization: Bearer ${GH_TOKEN}" \
               -H "Accept: application/vnd.github+json" \
               "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/${encoded_path}?ref=main" \
-              | jq -r '.content' | base64 --decode > "_site/${path##*/}"
+              | jq -r '.content' | base64 --decode > "_site/${path}"
           done
       - name: Configure Pages
         uses: actions/configure-pages@v5
