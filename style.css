@@ -279,7 +279,7 @@ body{background:#f1eee5}
 .product-category-label{font-size:9px;color:#7d8579;text-transform:capitalize}
 .marketplace-product-grid .add-button{border-radius:18px;padding:8px 11px;font-size:9px;white-space:nowrap}
 .marketplace-section .catalogue-foot{margin-top:22px}
-body[data-category] .produce-section .product-grid,body[data-category] .produce-section .catalogue-foot{display:flex}
+body[data-category] .produce-section .product-grid{display:grid}body[data-category] .produce-section .catalogue-foot{display:flex}
 body[data-category] .packs-section{display:block}
 @media(max-width:1050px){
  .marketplace-header{grid-template-columns:auto minmax(150px,1fr) auto;gap:12px}
@@ -299,7 +299,7 @@ body[data-category] .packs-section{display:block}
  .marketplace-header .brand-name{font-size:10px;letter-spacing:1.2px}
  .marketplace-header .brand-name small{font-size:7px;letter-spacing:2.5px}
  .market-search{grid-column:1/-1;grid-row:2;height:42px;padding:0 13px}
- .marketplace-header .menu-toggle{display:none}
+ .marketplace-header .menu-toggle{display:block}
  .marketplace-header .cart-trigger{padding:8px 10px;font-size:10px}
  .produce-section.marketplace-section{padding:18px 12px 45px}
  .marketplace-toolbar{align-items:flex-start;flex-direction:column;margin-bottom:14px}
