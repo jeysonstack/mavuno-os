@@ -29,11 +29,14 @@ const PRODUCT_IMAGES = {
   lettuce: "https://images.unsplash.com/photo-1556801712-76c8eb07bbc9?auto=format&fit=crop&w=900&q=85"
 };
 const FALLBACK_PRODUCTS = [
-  {id:"potatoes",name:"Potatoes",unit:"kg",price:null},
-  {id:"cabbages",name:"Cabbages",unit:"kg",price:null},
-  {id:"carrots",name:"Carrots",unit:"kg",price:null},
-  {id:"peas",name:"Green peas",unit:"kg",price:null},
-  {id:"avocados",name:"Avocados",unit:"piece",price:null}
+  {id:"potatoes",name:"Potatoes",unit:"kg",category:"Vegetables",price:null},
+  {id:"cabbages",name:"Cabbages",unit:"kg",category:"Vegetables",price:null},
+  {id:"carrots",name:"Carrots",unit:"kg",category:"Vegetables",price:null},
+  {id:"peas",name:"Green peas",unit:"kg",category:"Vegetables",price:null},
+  {id:"avocados",name:"Avocados",unit:"piece",category:"Fruits",price:null},
+  {id:"bananas",name:"Bananas",unit:"kg",category:"Fruits",price:null},
+  {id:"mangoes",name:"Mangoes",unit:"kg",category:"Fruits",price:null},
+  {id:"oranges",name:"Oranges",unit:"kg",category:"Fruits",price:null}
 ];
 const cart = new Map();
 let activeProducts = [];
