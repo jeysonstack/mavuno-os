@@ -162,17 +162,22 @@ $("checkout").addEventListener("click",async()=>{
 });
 $("contact-whatsapp").href=whatsappUrl("Hello Mavuno Highlands, I'd like to make an enquiry.");
 $("year").textContent=new Date().getFullYear();
-$("menu-toggle").addEventListener("click",()=>{const nav=$("main-nav"),open=nav.classList.toggle("open");$("menu-toggle").setAttribute("aria-expanded",String(open));$("menu-toggle").textContent=open?"×":"☰"});
-$("main-nav").querySelectorAll("a[href^='#']").forEach(a=>a.addEventListener("click",event=>{
-  const targetId=a.getAttribute("href");
-  const target=document.querySelector(targetId);
-  $("main-nav").classList.remove("open");
-  $("menu-toggle").setAttribute("aria-expanded","false");
-  $("menu-toggle").textContent="☰";
-  if(!target)return;
-  // Leave category-only shopping mode before navigating to a full page section.
-  document.body.removeAttribute("data-category");
-  target.style.removeProperty("display");
+// The marketplace header may intentionally omit the expandable navigation.
+const menuToggle=$("menu-toggle"),mainNav=$("main-nav");
+if(menuToggle&&mainNav){
+  menuToggle.addEventListener("click",()=>{
+    const open=mainNav.classList.toggle("open");
+    menuToggle.setAttribute("aria-expanded",String(open));
+    menuToggle.textContent=open?"×":"☰";
+  });
+  mainNav.querySelectorAll("a[href^='#']").forEach(a=>a.addEventListener("click",()=>{
+    const target=document.querySelector(a.getAttribute("href"));
+    mainNav.classList.remove("open");
+    menuToggle.setAttribute("aria-expanded","false");
+    menuToggle.textContent="☰";
+    if(target)document.body.removeAttribute("data-category");
+  }));
+}
   if(location.hash!==targetId)history.pushState(null,"",targetId);
   event.preventDefault();
   target.scrollIntoView({behavior:"smooth",block:"start"});
