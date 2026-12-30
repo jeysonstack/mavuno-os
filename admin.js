@@ -1,8 +1,8 @@
 const $=id=>document.getElementById(id),money=n=>"KES "+Number(n||0).toLocaleString("en-KE",{maximumFractionDigits:2}),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cfg=window.MAVUNO_SUPABASE_CONFIG,client=window.supabase?.createClient(cfg?.url||"",cfg?.anonKey||"");let user=null,org=null,role="staff",data={products:[],packs:[],suppliers:[],purchases:[],orders:[],items:[],deliveries:[],webOrders:[],webOrderItems:[],deliverySettings:null},kind="";
-const views=["overview","inventory","packs","suppliers","purchases","orders","web-orders","deliveries","reports","analytics","settings"];
+const views=["overview","inventory","packs","suppliers","purchases","orders","customers","web-orders","deliveries","reports","analytics","settings"];
 function message(s){$("auth-message").textContent=s}
-function show(v){views.forEach(x=>$("view-"+x).classList.toggle("active",x===v));document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("page-title").textContent=({overview:"Business overview",inventory:"Produce inventory",packs:"Mavuno Packs",suppliers:"Supplier directory",purchases:"Purchases",orders:"Sales & orders","web-orders":"Website orders & payments",deliveries:"Deliveries",reports:"Business reports",analytics:"Sales & business analytics",settings:"Settings"})[v]}
+function show(v){views.forEach(x=>$("view-"+x).classList.toggle("active",x===v));document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("page-title").textContent=({overview:"Business overview",inventory:"Produce inventory",packs:"Mavuno Packs",suppliers:"Supplier directory",purchases:"Purchases",orders:"Sales & orders",customers:"Customers","web-orders":"Website orders & payments",deliveries:"Deliveries",reports:"Business reports",analytics:"Sales & business analytics",settings:"Settings"})[v]}
 const mobileMenu=$("mobile-menu-toggle"),mobileBackdrop=$("mobile-nav-backdrop"),sidebar=document.querySelector(".sidebar");
 function setMobileMenu(open){if(!mobileMenu||!sidebar)return;sidebar.classList.toggle("menu-open",open);document.body.classList.toggle("mobile-nav-open",open);mobileMenu.setAttribute("aria-expanded",String(open));mobileMenu.querySelector(".menu-icon").textContent=open?"✕":"☰";mobileMenu.querySelector("span:last-child").textContent=open?"Close menu":"Management menu"}
 if(mobileMenu)mobileMenu.onclick=()=>setMobileMenu(!sidebar.classList.contains("menu-open"));
@@ -72,7 +72,35 @@ const outPct=total?Math.max(0,100-healthyPct-lowPct):0;
 $("inventory-health-content").innerHTML='<div class="health-donut" style="background:conic-gradient(#16834a 0 '+healthyPct+'%,#e7ad24 '+healthyPct+'% '+(healthyPct+lowPct)+'%,#d83d32 '+(healthyPct+lowPct)+'% 100%)"><div class="health-donut-inner"><strong>'+healthyPct+'%</strong><span>At target</span></div></div><div class="health-legend"><div class="health-legend-row"><i class="health-dot" style="background:#16834a"></i><span>At target</span><strong>'+healthy+'</strong></div><div class="health-legend-row"><i class="health-dot" style="background:#e7ad24"></i><span>Low stock</span><strong>'+lowOnly+'</strong></div><div class="health-legend-row"><i class="health-dot" style="background:#d83d32"></i><span>Out of stock</span><strong>'+emptyStock+'</strong></div></div>';
 const fmtDate=value=>{if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleDateString("en-KE",{day:"numeric",month:"short",year:"numeric"})};
 $("recent-orders").innerHTML=recentRows.length?table(["Order #","Customer","Date","Amount","Delivery","Status"],recentRows.slice(0,8).map(o=>'<tr><td><strong>'+esc(o.ref)+'</strong></td><td>'+esc(o.customer)+'</td><td>'+esc(fmtDate(o.date))+'</td><td>'+(o.amount==null?"To confirm":money(o.amount))+'</td><td>'+esc(o.delivery)+'</td><td><span class="status">'+esc(o.status)+'</span></td></tr>')):'<div class="empty">Customer orders will appear here.</div>'}
+renderCustomers();
 renderAnalytics();
+function renderCustomers(){
+ const records=[];
+ const add=(o,source)=>{
+  const name=String(o.customer_name||"Customer").trim()||"Customer";
+  const phone=String(o.customer_phone||"").trim();
+  const email=String(o.customer_email||"").trim();
+  const key=phone.replace(/\D/g,"")||email.toLowerCase()||name.toLowerCase();
+  let customer=records.find(x=>x.key===key);
+  if(!customer){customer={key,name,phone,email,types:new Set(),orders:[]};records.push(customer)}
+  if(!customer.phone&&phone)customer.phone=phone;
+  if(!customer.email&&email)customer.email=email;
+  if(o.customer_type)customer.types.add(String(o.customer_type));
+  const items=source==="Website"?data.webOrderItems.filter(i=>i.order_id===o.id):data.items.filter(i=>i.order_id===o.id);
+  const amount=o.total_amount!=null?Number(o.total_amount):items.reduce((sum,i)=>sum+Number(i.quantity||0)*Number(i.unit_price||0),0);
+  customer.orders.push({ref:o.order_reference||o.id,date:o.created_at||o.order_date,amount,status:o.status||"Pending",source,items:items.map(i=>(i.item_name||data.products.find(p=>p.id===i.product_id)?.name||data.packs.find(p=>p.id===i.pack_id)?.name||"Order item")+" × "+Number(i.quantity||0))});
+ };
+ data.orders.forEach(o=>add(o,"Management"));
+ data.webOrders.forEach(o=>add(o,"Website"));
+ records.forEach(c=>c.orders.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)));
+ records.sort((a,b)=>new Date(b.orders[0]?.date||0)-new Date(a.orders[0]?.date||0));
+ const search=String($("customer-search")?.value||"").trim().toLowerCase();
+ const visible=records.filter(c=>[c.name,c.phone,c.email,...c.types].join(" ").toLowerCase().includes(search));
+ $("customers-summary").innerHTML="<strong>"+records.length+"</strong> customer records <span>·</span> <strong>"+records.reduce((n,c)=>n+c.orders.length,0)+"</strong> orders";
+ $("customers-table").innerHTML=visible.length?'<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Contact</th><th>Type</th><th>Orders</th><th>Last order</th><th>Order history</th></tr></thead><tbody>'+visible.map(c=>'<tr><td><strong>'+esc(c.name)+'</strong></td><td>'+esc(c.phone||"—")+'<br><small>'+esc(c.email||"")+'</small></td><td>'+esc([...c.types].join(", ")||"Not specified")+'</td><td>'+c.orders.length+'</td><td>'+esc(c.orders[0]?.date?new Date(c.orders[0].date).toLocaleDateString("en-KE",{day:"numeric",month:"short",year:"numeric"}):"—")+'</td><td><details class="customer-history"><summary>View orders</summary>'+c.orders.map(o=>'<div class="customer-order"><strong>'+esc(o.ref)+'</strong> · '+esc(o.source)+' · '+esc(o.status)+'<br><small>'+esc(o.date?new Date(o.date).toLocaleDateString("en-KE"):"Date unavailable")+' · '+money(o.amount)+'</small><br><small>'+esc(o.items.join(", ")||"Item details unavailable")+'</small></div>').join("")+'</details></td></tr>').join("")+'</tbody></table></div>':'<div class="empty">'+(records.length?'No customers match that search.':'No customer orders have been recorded yet.')+'</div>';
+}
+$("customer-search")?.addEventListener("input",renderCustomers);
+$("customers-refresh")?.addEventListener("click",async()=>{const b=$("customers-refresh");b.disabled=true;try{await loadData()}catch(err){alert("Could not refresh customers: "+err.message)}finally{b.disabled=false}});
 function renderAnalytics(){
  const period=Number($("analytics-period")?.value||30),now=new Date(),start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-period+1);
  const allOrders=[...data.orders.map(o=>({...o,_source:"manual",_date:o.order_date||o.created_at})),...data.webOrders.map(o=>({...o,_source:"website",_date:o.created_at||o.order_date}))].filter(o=>String(o.status||"").toLowerCase()!=="cancelled");
