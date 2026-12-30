@@ -203,7 +203,7 @@
   });
   if(db)db.auth.onAuthStateChange((event,session)=>{
     if(event==="SIGNED_OUT"){org=null;settings={};role="staff";currentUser=null;applyTheme("light");setAvatar(null,"","");status("You have signed out. Sign in to view workspace settings.",true)}
-    else if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED")setTimeout(load,0);
+    else if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED"||event==="INITIAL_SESSION")setTimeout(load,0);
   });
   lockForms();
 })();
