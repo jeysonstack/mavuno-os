@@ -127,10 +127,16 @@ function renderProducts(products) {
   const vegetableProducts = visibleProducts.filter(p => productCategoryMatches(p, "Vegetables"));
   const descriptions = ["Fresh and locally sourced","Sweet and fresh","Rich in nutrients","Crisp and fresh","Antioxidant rich","Naturally sweet"];
   const aliases = {avocado:"avocados",greenpeas:"peas",pea:"peas",potato:"potatoes",cabbage:"cabbages",carrot:"carrots",tomato:"tomatoes",onion:"onions",banana:"bananas",mango:"mangoes",orange:"oranges",lemon:"lemons",pineapple:"pineapples",watermelon:"watermelons",cucumber:"cucumbers",broccoli:"broccoli",cauliflower:"cauliflower",pepper:"capsicum",greenpepper:"capsicum",bellpepper:"capsicum",sweetpotato:"sweetpotatoes",pawpaw:"pawpaw",papaya:"pawpaw",passionfruits:"passionfruit",aubergine:"eggplant",brinjal:"eggplant",lettuce:"lettuce",spinach:"spinach",sukumawiki:"kale"};
+  const productImageFor = product => {
+    for(const candidate of [slug(product?.id),slug(product?.name)]){
+      const exact=PRODUCT_IMAGES[candidate]?candidate:aliases[candidate];
+      if(exact&&PRODUCT_IMAGES[exact])return PRODUCT_IMAGES[exact];
+    }
+    return product?.imageUrl||"";
+  };
   const card = (p,index) => {
-    const key=String(p.id), nameSlug=slug(p.name);
-    const imageKey=PRODUCT_IMAGES[nameSlug]?nameSlug:(aliases[nameSlug]||Object.keys(PRODUCT_IMAGES).find(k=>nameSlug.includes(k))||(nameSlug.includes("pea")?"peas":null));
-    const image=p.imageUrl||PRODUCT_IMAGES[imageKey]||"https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=85";
+    const key=String(p.id);
+    const image=productImageFor(p);
     const amount=cataloguePriceType==="Wholesale"?p.wholesalePrice:p.price;
     const price=amount==null||Number(amount)<=0?"Price on enquiry":"KSh "+Number(amount).toLocaleString("en-KE");
     const organic=p.is_organic||p.organic;
@@ -142,7 +148,7 @@ function renderProducts(products) {
     grid.querySelectorAll("[data-add]").forEach(button=>button.addEventListener("click",()=>{
       const product=list.find(p=>String(p.id)===button.dataset.add);if(!product)return;
       const current=cart.get(String(product.id));cart.set(String(product.id),{product,quantity:(current?.quantity||0)+1,type:"product"});
-      renderCart();button.textContent="✓";button.disabled=true;setTimeout(()=>{button.textContent="+";button.disabled=false},900);
+      renderCart();showBasketToast(product.name+" added to your basket");button.textContent="✓ Added";button.classList.add("is-added");button.setAttribute("aria-label",product.name+" added to basket");button.disabled=true;setTimeout(()=>{button.textContent="+";button.classList.remove("is-added");button.setAttribute("aria-label","Add "+product.name+" to basket");button.disabled=false},1400);
     }));
   };
   renderGrid(mainGrid,visibleProducts.slice(0,8),"No recommended produce matches your filters.");
@@ -155,6 +161,13 @@ function cartItemPrice(product,type,orderType) {
     ? (orderType==="Wholesale" ? product.wholesale_price : product.price)
     : (orderType==="Wholesale" ? product.wholesalePrice : product.price);
   return value == null || Number(value)<=0 ? null : Number(value);
+}
+let basketToastTimer=null;
+function showBasketToast(message){
+  let toast=$("basket-toast");
+  if(!toast){toast=document.createElement("div");toast.id="basket-toast";toast.className="basket-toast";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");document.body.appendChild(toast)}
+  toast.textContent="✓ "+message;toast.classList.add("visible");
+  clearTimeout(basketToastTimer);basketToastTimer=setTimeout(()=>toast.classList.remove("visible"),1900);
 }
 function renderCart() {
   const entries = [...cart.values()];
@@ -170,6 +183,7 @@ function renderCart() {
   const live=$("cart-live"); if(live) live.textContent=count?count+" item"+(count===1?"":"s")+" in your basket":"Your basket is empty";
   $("cart-items").innerHTML = priced.length ? priced.map(({product,quantity,type,unitPrice}) => `
     <div class="cart-row">
+      <img class="cart-item-image" src="${productImageFor(product)||"assets/product-placeholder.svg"}" alt="${safe(product.name)}" loading="lazy">
       <div class="cart-item-info"><strong>${safe(product.name)}</strong><small>${type==="pack"?"Mavuno Pack":"Produce"} · ${safe(product.unit||"unit")}</small><small class="cart-line-price">${unitPrice==null?"Price to be confirmed":"KSh "+unitPrice.toLocaleString("en-KE")+" each · KSh "+(unitPrice*quantity).toLocaleString("en-KE")}</small></div>
       <div class="quantity-controls"><button data-minus="${safe(product.id)}" data-type="${type||"product"}" aria-label="Remove one ${safe(product.name)}">−</button><span>${quantity}</span><button data-plus="${safe(product.id)}" data-type="${type||"product"}" aria-label="Add one ${safe(product.name)}">+</button></div>
       <button class="remove-item" data-remove="${safe(product.id)}" data-type="${type||"product"}" aria-label="Remove ${safe(product.name)}">Remove</button>
