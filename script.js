@@ -433,7 +433,7 @@ loadProducts();
 
 
 /* Bundled Ask Mavuno response-guide fallback. */
-if (!window.MAVUNO_RESPONSE_LIBRARY) {
+if (!window.MAVUNO_RESPONSE_LIBRARY || typeof window.MAVUNO_RESPONSE_LIBRARY.reply !== "function") {
 /* Ask Mavuno response library.
  * Replies use the live public catalogue loaded by script.js.
  * Do not invent stock, pack contents, prices, delivery promises or order details.
@@ -463,7 +463,7 @@ if (!window.MAVUNO_RESPONSE_LIBRARY) {
     const list = packs();
     if (!list.length) return "I can't reach the live Mavuno Packs list right now. Please try the Packs page again shortly or ask our team on WhatsApp.";
     return "These are the Mavuno Packs currently listed: " + list.map(p => p.name + " (" + money(packPrice(p)) + ")").join(", ") +
-      ". Choose from Fruit, Vegetable or Mixed Packs, each available in Basic, Standard, Family and Signature sizes. The team confirms exact contents, quantities and final price before preparation.";
+      ". The team confirms exact contents, quantities and final price before preparation.";
   };
   const reply = question => {
     const q = normalize(question);
@@ -498,6 +498,14 @@ if (!window.MAVUNO_RESPONSE_LIBRARY) {
       return "You can choose Retail in the order-type selector to view retail catalogue prices.";
     if (/\b(custom|change|edit|cancel)\b/.test(q) && /\b(order|basket)\b/.test(q))
       return "For a change or cancellation, contact the Mavuno team as soon as possible and share your order reference with them. They'll check whether the order can still be updated.";
+    if (/\b(delivery time|when will|how long.*deliver|same day|tomorrow|when.*arrive)\b/.test(q))
+      return "Delivery timing depends on your location and order. The Mavuno team will confirm the expected delivery time after checking your order; I don't want to promise a time without confirmation.";
+    if (/\b(refund|return|damaged|spoilt|spoiled|wrong item|missing item|complaint|problem with my order)\b/.test(q))
+      return "I'm sorry there's an issue with your order. Please contact the Mavuno team on WhatsApp or call +254 181 992 382 and share your order reference so they can review it and advise on the next step.";
+    if (/\b(order confirmation|did my order go through|was my order received|order received|confirmation)\b/.test(q))
+      return "After checkout, check the confirmation shown on the website and keep your order reference. If you didn't receive confirmation or aren't sure the order went through, contact the Mavuno team before placing it again.";
+    if (/\b(minimum order|minimum quantity|bulk quantity|large order)\b/.test(q))
+      return "Minimum quantities can depend on the product or pack. Select Wholesale to view the listed wholesale prices, then ask the Mavuno team to confirm the minimum quantity for your order.";
     if (/\b(contact|human|person|staff|team|whatsapp|speak to someone)\b/.test(q))
       return "Of course. You can reach the Mavuno team on WhatsApp or call +254 181 992 382.";
     if (/\b(where|location|based|address|shop|visit|collect|pickup)\b/.test(q))
