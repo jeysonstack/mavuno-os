@@ -127,3 +127,45 @@ body{min-width:0}
   .panel-head>*{min-width:0;max-width:100%}
   .account-actions{justify-content:flex-start}
 }
+
+
+/* Orders tables: keep wide data inside the panel instead of widening the page. */
+#view-orders .panel,
+#view-web-orders .panel,
+#view-orders .panel-head,
+#view-web-orders .panel-head{min-width:0;max-width:100%}
+#view-orders .table-wrap,
+#view-web-orders .table-wrap{
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  scrollbar-gutter:stable;
+  contain:inline-size;
+}
+#view-orders .table-wrap table,
+#view-web-orders .table-wrap table{
+  width:max(100%, 980px);
+  min-width:980px;
+  max-width:none;
+  table-layout:auto;
+}
+#view-orders th,#view-orders td,
+#view-web-orders th,#view-web-orders td{
+  white-space:normal;
+  overflow-wrap:anywhere;
+  vertical-align:top;
+}
+#view-web-orders th:last-child,
+#view-web-orders td:last-child{min-width:150px}
+#view-orders .table-wrap:focus-visible,
+#view-web-orders .table-wrap:focus-visible{outline:2px solid #5ca3df;outline-offset:2px}
+@media(max-width:800px){
+  #view-orders .panel,#view-web-orders .panel{overflow:hidden}
+  #view-orders .table-wrap,#view-web-orders .table-wrap{max-width:100%;width:100%}
+  #view-orders .table-wrap table,#view-web-orders .table-wrap table{min-width:980px}
+}
