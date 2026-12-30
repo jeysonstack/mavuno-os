@@ -279,3 +279,18 @@
  .ask-mavuno-launcher{bottom:84px}
  .ask-mavuno-panel{bottom:82px}
 }
+
+
+/* Compact horizontal product cards: based on the supplied sizing */
+@media(max-width:650px){
+ .marketplace-product-grid{grid-auto-columns:42%}
+ .marketplace-product-grid .product-card{flex:0 0 42%;padding:8px}
+ .marketplace-product-grid .product-card img{width:100%;height:110px;object-fit:cover}
+ .marketplace-product-grid .product-card .product-image-wrap{height:110px}
+ .marketplace-product-grid .product-card .product-info{padding:8px}
+ .marketplace-product-grid .product-card h3,
+ .marketplace-product-grid .product-card strong,
+ .marketplace-product-grid .product-card p,
+ .marketplace-product-grid .product-card .product-meta{margin-top:2px;margin-bottom:2px}
+ .marketplace-product-grid .product-card button{width:32px;height:32px;min-height:0}
+}
