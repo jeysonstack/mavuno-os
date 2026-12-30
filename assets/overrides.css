@@ -430,3 +430,8 @@ body[data-mavuno-page="shop"] .catalogue-section-heading{margin-top:18px}
 #app-install-button{padding:9px 14px;background:#102a20;color:#fff;border-radius:7px;font-size:12px;font-weight:700}
 #app-install-dismiss{background:transparent;color:#596158;font-size:20px;line-height:1;padding:3px}
 @media(max-width:650px){.app-install-prompt{left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:none}}
+
+
+/* Checkout preference notes match the existing form controls. */
+.checkout-details textarea{display:block;width:100%;min-height:84px;padding:11px 12px;border:1px solid #dcd8cc;border-radius:4px;background:#fff;color:#183d2e;font:inherit;font-size:13px;line-height:1.5;resize:vertical}
+.checkout-details textarea:focus{outline:2px solid #b9c58e;outline-offset:1px}
