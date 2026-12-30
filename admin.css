@@ -302,3 +302,11 @@ html,body{background:var(--cream);color:var(--dark);font-family:Inter,Arial,sans
 .brand{font-size:23px;letter-spacing:1.2px}
 .brand span{font-size:10px;letter-spacing:3px}
 .brand small{font-size:11px}
+
+
+.low-stock-panel{background:#fffaf0;border-color:#eadfbe}
+.low-stock-panel>.muted{margin:0 0 8px}
+.low-stock-panel .stock-watch-row{padding:9px 0;border-bottom:1px solid #eee5d3}
+.low-stock-panel .stock-watch-row strong{font-size:12px}
+.low-stock-panel .stock-watch-row small{font-size:10px}
+.low-stock-panel .stock-warning{background:#f8edcf;color:#89651d;font-weight:700}
