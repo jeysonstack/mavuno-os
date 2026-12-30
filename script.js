@@ -299,7 +299,7 @@ document.querySelectorAll('input[name="market-order-type"]').forEach(input => in
 syncActiveCategoryUI(marketCategory);
 renderCart();
 loadProducts();
-\n
+
 /* Ask Mavuno: catalogue-aware customer help with verified store policies. */
 (function initAskMavuno(){
   const open=$("ask-mavuno-open"),panel=$("ask-mavuno-panel"),close=$("ask-mavuno-close"),form=$("ask-mavuno-form"),input=$("ask-mavuno-input"),messages=$("ask-mavuno-messages");
