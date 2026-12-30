@@ -165,7 +165,7 @@ $("checkout").addEventListener("click",async()=>{
   try{
     const response=await fetch(config.url+"/functions/v1/mavuno-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({customerName:name,customerPhone:phone,customerType:orderType,deliveryAddress:location,deliveryInstructions,deliveryLatitude:lat,deliveryLongitude:lng,requestedDeliveryDate:date,paymentMethod,items:entries.map(({product,quantity,type})=>({type:type||"product",id:String(product.id),quantity}))})});
     const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"We couldn't submit your order.");
-    const submittedMessage=orderMessage+"\n\nOrder reference: "+result.orderReference+"\nStatus: Pending confirmation\nYour order has been recorded. Mavuno will confirm availability, pricing and delivery details.";
+    const submittedMessage=orderMessage+"\n\nOrder reference: "+result.orderReference+"\nStatus: Pending confirmation"+(result.roadDistanceKm!=null?"\nRoad distance: "+Number(result.roadDistanceKm).toFixed(1)+" km":"")+(result.deliveryFee!=null?"\nEstimated delivery fee: KSh "+Number(result.deliveryFee).toLocaleString("en-KE"):"\nDelivery fee: Mavuno to confirm")+"\nYour order has been recorded. Mavuno will confirm availability, pricing and delivery details.";
     cart.clear();renderCart();async function estimateMavunoDelivery(lat,lng,note){
   const baseLng=36.658775,baseLat=-1.215241;
   try{
@@ -228,7 +228,7 @@ $("tracking-form")?.addEventListener("submit",async e=>{
     const config=window.MAVUNO_SUPABASE_CONFIG;
     const response=await fetch(config.url+"/functions/v1/mavuno-track-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({reference:$("tracking-reference").value.trim(),phone:$("tracking-phone").value.trim()})});
     const result=await response.json();if(!response.ok)throw new Error(result.error||"Order not found.");
-    out.textContent="Order "+result.orderReference+" · "+result.status+" · Delivery: "+(result.deliveryStatus||"Pending")+" · Payment: "+(result.paymentStatus||"Awaiting confirmation")+(result.deliveryFee!=null?" · Delivery fee: KES "+Number(result.deliveryFee).toLocaleString("en-KE"):" · Delivery fee to be confirmed")+(result.totalAmount!=null?" · Total: KES "+Number(result.totalAmount).toLocaleString("en-KE"):"");
+    out.textContent="Order "+result.orderReference+" · "+result.status+" · Delivery: "+(result.deliveryStatus||"Pending")+(result.roadDistanceKm!=null?" · Road distance: "+Number(result.roadDistanceKm).toFixed(1)+" km":"")+" · Payment: "+(result.paymentStatus||"Awaiting confirmation")+(result.deliveryFee!=null?" · Delivery fee: KES "+Number(result.deliveryFee).toLocaleString("en-KE"):" · Delivery fee to be confirmed")+(result.totalAmount!=null?" · Total: KES "+Number(result.totalAmount).toLocaleString("en-KE"):"");
   }catch(err){out.textContent=err.message||"Unable to check order."}finally{btn.disabled=false}
 });
 async function loadProducts(){
@@ -339,7 +339,7 @@ loadProducts();
       return "Prices depend on the product and whether you're ordering retail or wholesale. Choose your order type in the basket to view the relevant catalogue prices.";
     }
     if(/\b(delivery|deliver|fee|charge|distance|kilomet)\b/.test(q))return "Delivery is free within 6 km by road from our Gitaru dispatch base. Beyond 6 km, it is KSh 30 for each additional road kilometre. Share your address or map pin at checkout; our team confirms the road distance and final fee before dispatch.";
-    if(/\b(pack|basic|standard|family|signature)\b/.test(q))return "Mavuno offers four packs: Basic, Standard, Family and Signature. Add a pack from the Mavuno Packs section. The team confirms the pack contents, availability and final price before payment.";
+    if(/\b(pack|basic|standard|family|signature)\b/.test(q)){const packs=window.MAVUNO_ACTIVE_PACKS||[];if(packs.length){const choices=packs.map(p=>{const price=cataloguePriceType==="Wholesale"?p.wholesale_price:p.price;return p.name+" ("+money(price)+")"});return "Our current Mavuno Packs are: "+choices.join(", ")+". Add one from the Mavuno Packs section. The team confirms contents and availability before dispatch."}return "Mavuno offers Basic, Standard, Family and Signature packs. Add one from the Mavuno Packs section; contents, availability and final price are confirmed by the team."}
     if(/\b(track|tracking|order status|my order|delivery status)\b/.test(q))return "You can track an order in the Order Updates section. Enter the order reference and the phone number used at checkout. This keeps your order details private.";
     if(/\b(pay|payment|mpesa|m-pesa|cash)\b/.test(q))return "The current checkout option is pay after delivery. M-Pesa online payment is not enabled yet.";
     if(/\b(contact|human|person|staff|whatsapp|help)\b/.test(q))return "You can reach the Mavuno team on WhatsApp using the contact link below, or call +254 181 992 382.";
