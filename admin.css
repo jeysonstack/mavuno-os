@@ -505,3 +505,6 @@ html,body{background:var(--cream);color:var(--dark);font-family:Inter,Arial,sans
 
 /* Customer directory */
 .customer-search-field{max-width:440px;margin:16px 0}.customer-summary{display:flex;gap:6px;align-items:center;margin:12px 0 16px;color:var(--muted);font-size:12px}.customer-summary strong{color:var(--green);font-size:15px}.customer-history summary{cursor:pointer;color:var(--green);font-weight:700}.customer-order{padding:9px 0;border-bottom:1px solid #edf1f6;line-height:1.5}.customer-order:last-child{border-bottom:0}.customer-order small{color:var(--muted)}
+
+/* Customer review moderation */
+#reviews-table td{vertical-align:top;line-height:1.55}#reviews-table td:nth-child(3){white-space:normal;overflow-wrap:anywhere}#reviews-table .secondary{margin:2px 2px 2px 0;padding:7px 9px;font-size:11px}.customer-summary{margin:12px 0 18px;color:var(--muted);font-size:13px}
