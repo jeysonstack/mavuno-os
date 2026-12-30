@@ -116,6 +116,8 @@ function renderCart() {
   const total = priced.reduce((sum,item)=>sum+(item.unitPrice||0)*item.quantity,0);
   const allPriced = priced.every(item=>item.unitPrice!=null);
   $("cart-count").textContent=count;
+  const mobileCount=$("mobile-cart-count"); if(mobileCount) mobileCount.textContent=count;
+  const mobileBasket=$("cart-open-mobile"); if(mobileBasket) mobileBasket.setAttribute("aria-label","Open basket, "+count+" item"+(count===1?"":"s"));
   $("cart-total").textContent=count+" item"+(count===1?"":"s");
   const live=$("cart-live"); if(live) live.textContent=count?count+" item"+(count===1?"":"s")+" in your basket":"Your basket is empty";
   $("cart-items").innerHTML = priced.length ? priced.map(({product,quantity,type,unitPrice}) => `
@@ -150,7 +152,7 @@ document.addEventListener("keydown",e=>{
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 });
-$("cart-open").addEventListener("click",openCart);$("cart-close").addEventListener("click",closeCart);$("cart-overlay").addEventListener("click",closeCart);
+$("cart-open").addEventListener("click",openCart);const mobileBasketButton=$("cart-open-mobile");if(mobileBasketButton)mobileBasketButton.addEventListener("click",openCart);$("cart-close").addEventListener("click",closeCart);$("cart-overlay").addEventListener("click",closeCart);
 $("checkout").addEventListener("click",async()=>{
   const entries=[...cart.values()]; if(!entries.length)return;
   const orderType=$("order-type").value;
