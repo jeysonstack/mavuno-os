@@ -166,28 +166,12 @@ $("checkout").addEventListener("click",async()=>{
     const response=await fetch(config.url+"/functions/v1/mavuno-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({customerName:name,customerPhone:phone,customerType:orderType,deliveryAddress:location,deliveryInstructions,deliveryLatitude:lat,deliveryLongitude:lng,requestedDeliveryDate:date,paymentMethod,items:entries.map(({product,quantity,type})=>({type:type||"product",id:String(product.id),quantity}))})});
     const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"We couldn't submit your order.");
     const submittedMessage=orderMessage+"\n\nOrder reference: "+result.orderReference+"\nStatus: Pending confirmation"+(result.roadDistanceKm!=null?"\nRoad distance: "+Number(result.roadDistanceKm).toFixed(1)+" km":"")+(result.deliveryFee!=null?"\nEstimated delivery fee: KSh "+Number(result.deliveryFee).toLocaleString("en-KE"):"\nDelivery fee: Mavuno to confirm")+"\nYour order has been recorded. Mavuno will confirm availability, pricing and delivery details.";
-    cart.clear();renderCart();async function estimateMavunoDelivery(lat,lng,note){
-  const baseLng=36.658775,baseLat=-1.215241;
-  try{
-    const response=await fetch("https://router.project-osrm.org/route/v1/driving/"+baseLng+","+baseLat+";"+lng+","+lat+"?overview=false",{signal:AbortSignal.timeout(7000)});
-    if(!response.ok)throw new Error("Routing service unavailable");
-    const data=await response.json();
-    if(data.code!=="Ok"||!data.routes?.[0])throw new Error("No driving route found");
-    const km=data.routes[0].distance/1000;
-    const fee=km<=6?0:Math.ceil(km-6)*30;
-    note.textContent="Estimated road distance: "+km.toFixed(1)+" km · Estimated delivery: "+(fee===0?"FREE":"KSh "+fee.toLocaleString("en-KE"))+". Final route and fee are confirmed by Mavuno.";
-    window.MAVUNO_DELIVERY_ESTIMATE={roadDistanceKm:Number(km.toFixed(2)),deliveryFee:fee};
-  }catch{
-    note.textContent="Map pin saved. We couldn't calculate a route right now; Mavuno will confirm the road distance and fee.";
-    window.MAVUNO_DELIVERY_ESTIMATE=null;
-  }
-}
-window.MAVUNO_DELIVERY_PIN=null;
+    cart.clear();renderCart();window.MAVUNO_DELIVERY_PIN=null;window.MAVUNO_DELIVERY_ESTIMATE=null;
     const confirmation=$("order-confirmation");
     $("cart-items").hidden=true;
     $("cart-panel").querySelector(".cart-bottom").hidden=true;
     confirmation.hidden=false;
-    confirmation.innerHTML='<p class="eyebrow">ORDER RECEIVED</p><h2>Thank you, '+safe(name)+'.</h2><p>Your order has been recorded successfully.</p><div class="order-reference-card"><span>YOUR ORDER REFERENCE</span><strong>'+safe(result.orderReference)+'</strong><span class="order-status-pending">Pending confirmation</span></div><p>Our team will review your items, confirm availability, pricing and delivery details, then update your order.</p><p class="cart-disclaimer">Payment is due after delivery. Keep your order reference and phone number to track progress.</p><a class="button button-dark confirmation-whatsapp" href="'+whatsappUrl(submittedMessage)+'" target="_blank" rel="noopener">Send order details on WhatsApp ↗</a><a class="button button-outline" href="#track-order">Track your order</a><button type="button" class="button button-outline" id="confirmation-done">Continue shopping</button>';
+    confirmation.innerHTML='<p class="eyebrow">ORDER RECEIVED</p><h2>Thank you, '+safe(name)+'.</h2><p>Your order has been recorded successfully.</p>'+(result.roadDistanceKm!=null?'<p>Estimated road distance: <strong>'+Number(result.roadDistanceKm).toFixed(1)+' km</strong> · Delivery: <strong>'+(result.deliveryFee===0?'FREE':'KSh '+Number(result.deliveryFee).toLocaleString("en-KE"))+'</strong></p>':'<p>Delivery fee will be confirmed by Mavuno.</p>')+'<div class="order-reference-card"><span>YOUR ORDER REFERENCE</span><strong>'+safe(result.orderReference)+'</strong><span class="order-status-pending">Pending confirmation</span></div><p>Our team will review your items, confirm availability, pricing and delivery details, then update your order.</p><p class="cart-disclaimer">Payment is due after delivery. Keep your order reference and phone number to track progress.</p><a class="button button-dark confirmation-whatsapp" href="'+whatsappUrl(submittedMessage)+'" target="_blank" rel="noopener">Send order details on WhatsApp ↗</a><a class="button button-outline" href="#track-order">Track your order</a><button type="button" class="button button-outline" id="confirmation-done">Continue shopping</button>';
     $("confirmation-done").addEventListener("click",()=>{confirmation.hidden=true;$("cart-items").hidden=false;$("cart-panel").querySelector(".cart-bottom").hidden=false;closeCart()});
   }catch(error){if(formError){formError.textContent=error.message||"We couldn't submit your order. Please try again.";formError.hidden=false}else{alert(error.message||"We couldn't submit your order. Please try again.")}}
   finally{button.disabled=false;button.innerHTML='Submit order <span>→</span>'}
@@ -209,6 +193,22 @@ if(menuToggle&&mainNav){
     menuToggle.textContent="☰";
     if(target)document.body.removeAttribute("data-category");
   }));
+}
+async function estimateMavunoDelivery(lat,lng,note){
+  const baseLng=36.658775,baseLat=-1.215241;
+  try{
+    const response=await fetch("https://router.project-osrm.org/route/v1/driving/"+baseLng+","+baseLat+";"+lng+","+lat+"?overview=false",{signal:AbortSignal.timeout(7000)});
+    if(!response.ok)throw new Error("Routing service unavailable");
+    const data=await response.json();
+    if(data.code!=="Ok"||!data.routes?.[0])throw new Error("No driving route found");
+    const km=data.routes[0].distance/1000;
+    const fee=km<=6?0:Math.ceil(km-6)*30;
+    note.textContent="Estimated road distance: "+km.toFixed(1)+" km · Estimated delivery: "+(fee===0?"FREE":"KSh "+fee.toLocaleString("en-KE"))+". Final route and fee are confirmed by Mavuno.";
+    window.MAVUNO_DELIVERY_ESTIMATE={roadDistanceKm:Number(km.toFixed(2)),deliveryFee:fee};
+  }catch{
+    note.textContent="Map pin saved. We couldn't calculate a route right now; Mavuno will confirm the road distance and fee.";
+    window.MAVUNO_DELIVERY_ESTIMATE=null;
+  }
 }
 window.MAVUNO_DELIVERY_PIN=null;
 $("get-location")?.addEventListener("click",()=>{
