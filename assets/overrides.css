@@ -361,3 +361,60 @@ body[data-mavuno-page="shop"] .catalogue-section-heading{margin-top:18px}
 .pack-guidance strong{font-family:Georgia,serif;font-size:19px;font-weight:500}.pack-guidance p{margin:7px 0;color:#59665b;font-size:13px;line-height:1.6}.pack-guidance small{color:#8a7449;font-size:11px;line-height:1.5}
 .pack-type-grid{display:grid;gap:18px}.pack-type-card{padding:20px;border:1px solid #e6e1d5;border-radius:16px;background:#fbfaf6}.pack-type-intro{display:grid;grid-template-columns:34px 1fr;column-gap:10px;align-items:center}.pack-type-intro .pack-number{grid-row:1/3}.pack-type-intro h3{margin:0;color:#173b2b;font-family:Georgia,serif;font-size:24px;font-weight:500}.pack-type-intro p{grid-column:2;margin:3px 0 14px;color:#687267;font-size:12px}.pack-size-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.pack-size-list .pack-card{min-width:0;padding:14px;border:1px solid #e7e1d5;border-radius:12px;background:#fff}.pack-size-list .pack-card h4{margin:5px 0 10px;color:#173b2b;font-family:Georgia,serif;font-size:19px;font-weight:500}.pack-size-list .pack-card .pack-price{display:block;margin-bottom:10px;color:#8a7449;font-size:11px}.pack-size-list .pack-card .add-button{width:100%;font-size:10px}
 @media(max-width:650px){.pack-guidance{padding:15px}.pack-type-card{padding:13px}.pack-type-intro h3{font-size:21px}.pack-size-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pack-size-list .pack-card{padding:11px}.pack-size-list .pack-card h4{font-size:17px}}
+
+
+/* Mavuno brand refinement: quieter layout, clearer hierarchy, fewer template-like effects. */
+.announcement{font-size:10px;letter-spacing:1.15px;font-weight:600;background:#173b2b}
+.marketplace-header{box-shadow:none;border-bottom:1px solid #e9e5da}
+.page-nav{background:#fff;border-bottom:1px solid #e9e5da;gap:34px}
+.page-nav a{font-size:13px;font-weight:600}
+.home-welcome{background:#f7f6f0}
+.home-category-rail{border-bottom:1px solid #e9e5da}
+.home-category{font-size:12px}
+.home-category>span{display:none}
+.hero{border-radius:0;box-shadow:none}
+.hero-content{max-width:650px}
+.hero-content .eyebrow{letter-spacing:1.35px}
+.hero h1{max-width:620px;line-height:1.06;letter-spacing:-.7px}
+.hero-copy{max-width:490px;line-height:1.7}
+.hero-actions .button{box-shadow:none}
+.intro.section-pad,.packs-section.section-pad,.tracking-section.section-pad{padding-top:76px;padding-bottom:76px}
+.section-kicker{font-size:10px;letter-spacing:1.2px;color:#8a7449}
+.intro-main h2,.section-heading h2,.feature-copy h2{letter-spacing:-.35px}
+.marketplace-section{background:#fff}
+.catalogue-section-heading{border-bottom:1px solid #e9e5da;padding-bottom:10px}
+.catalogue-section-heading h2{font-size:23px;font-weight:500}
+.product-card{border:1px solid #ece9e1;border-radius:5px;box-shadow:none;overflow:hidden;background:#fff}
+.product-card:hover{transform:translateY(-2px);box-shadow:none}
+.product-card .product-image-wrap{border-radius:0;background:#f6f4ee}
+.product-card .product-info{padding:12px}
+.product-card h3{font-size:15px;font-weight:600}
+.product-card p{color:#687267;line-height:1.45}
+.product-card .add-button{border-radius:3px}
+.category-tab,.feature-pill{border-radius:3px;box-shadow:none}
+.personal-collection{border-radius:5px;background:#f8f7f2;border-color:#e9e5da}
+.personal-pick,.personal-recent{border-radius:4px;box-shadow:none}
+.pack-guidance{border-radius:4px;border-left-width:2px}
+.pack-type-card{border-radius:5px;background:#fff;border-color:#e9e5da}
+.pack-size-list .pack-card{border-radius:4px;box-shadow:none}
+.pack-size-list .pack-card .add-button{border-radius:3px}
+.home-actions>a,.home-actions>button{border-radius:4px;box-shadow:none}
+.freshness-strip{border-radius:0}
+.feature-band{border-radius:0}
+.tracking-form{max-width:620px}
+.tracking-form input,.checkout-details input,.checkout-details select{border-radius:4px}
+.button{border-radius:3px;box-shadow:none}
+.contact-section{border-radius:0}
+.site-footer{border-radius:0}
+@media(max-width:650px){
+ .announcement{font-size:9px;letter-spacing:.8px}
+ .hero{border-radius:0}
+ .hero-content{padding-top:38px;padding-bottom:38px}
+ .hero h1{font-size:clamp(38px,10vw,54px)}
+ .intro.section-pad,.packs-section.section-pad,.tracking-section.section-pad{padding-top:48px;padding-bottom:48px}
+ .catalogue-section-heading h2{font-size:20px}
+ .product-card{border-radius:4px}
+ .product-card .product-info{padding:7px}
+ .pack-type-card{border-radius:4px}
+ .home-category-rail{gap:20px}
+}
