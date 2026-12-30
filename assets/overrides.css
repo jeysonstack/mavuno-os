@@ -266,3 +266,16 @@
 }
 @media(max-width:390px){.marketplace-product-grid{grid-auto-columns:48%}.home-category{flex-basis:72px}}
 @media(prefers-reduced-motion:reduce){.marketplace-product-grid{scroll-behavior:auto}}
+
+
+.mobile-bottom-nav{display:none}
+@media(max-width:650px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .mobile-bottom-nav{position:fixed;z-index:35;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:7px 6px max(7px,env(safe-area-inset-bottom));background:rgba(251,250,246,.97);border-top:1px solid #e5e0d4;box-shadow:0 -5px 18px rgba(16,42,32,.08);backdrop-filter:blur(12px)}
+ .mobile-bottom-nav a{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;color:#687267;font-size:9px;font-weight:600}
+ .mobile-bottom-nav a span{font-size:19px;line-height:1.2}
+ .mobile-bottom-nav a.current{color:#102a20}
+ .mobile-bottom-nav a.current span{font-weight:800}
+ .ask-mavuno-launcher{bottom:84px}
+ .ask-mavuno-panel{bottom:82px}
+}
