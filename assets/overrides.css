@@ -337,3 +337,20 @@ body[data-mavuno-page="shop"] .catalogue-section-heading{margin-top:18px}
  .cart-panel.open{transform:translateX(0)}
  .cart-overlay{z-index:89}
 }
+
+/* Personal Mavuno collection */
+.personal-collection{margin:22px 0 30px;padding:22px;border:1px solid #e7e3d8;border-radius:18px;background:#f7f6f0}
+.personal-collection[hidden]{display:none!important}
+.personal-collection-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.personal-collection-heading h2{margin:4px 0 6px;color:#173b2b;font-family:Georgia,serif;font-size:clamp(21px,3vw,30px);font-weight:500}
+.personal-collection-heading p:not(.eyebrow){margin:0;color:#687267;font-size:13px}
+.personal-sparkle{color:#b49a60;font-size:28px}
+.personal-collection-content{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}
+.personal-pick,.personal-recent{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:16px;border:1px solid #e6e2d7;border-radius:13px;background:#fff}
+.personal-pick h3{margin:0;color:#173b2b;font-family:Georgia,serif;font-size:20px}
+.personal-pick p,.personal-recent p{margin:0;color:#687267;font-size:13px;line-height:1.5}
+.personal-pick strong{color:#173b2b;font-size:13px}
+.personal-tag{color:#9a7d42;font-size:9px;font-weight:800;letter-spacing:1.1px}
+.personal-pick .button{margin-top:auto;min-height:38px;padding:9px 13px;font-size:11px}
+.personal-privacy-note{margin:13px 0 0;color:#7c8178;font-size:10px}
+@media(max-width:650px){.personal-collection{padding:16px;margin:18px 0 24px}.personal-collection-content{grid-template-columns:1fr 1fr;gap:8px}.personal-pick,.personal-recent{padding:12px}.personal-pick h3{font-size:17px}.personal-pick .button{width:100%;font-size:10px}}
