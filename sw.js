@@ -1,5 +1,5 @@
-const CACHE_NAME = "mavuno-shell-v1";
-const APP_SHELL = ["./","./index.html","./style.css","./assets/overrides.css","./manifest.webmanifest","./assets/mavuno-app-icon.svg","./assets/badge.webp","./assets/favicon-32.png"];
+const CACHE_NAME = "mavuno-shell-v2";
+const APP_SHELL = ["./","./index.html","./style.css","./assets/overrides.css","./script.js","./ask-mavuno-responses.js","./supabase-config.js","./manifest.webmanifest","./assets/mavuno-app-icon.svg","./assets/badge.webp","./assets/favicon-32.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
