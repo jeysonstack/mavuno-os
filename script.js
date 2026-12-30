@@ -325,6 +325,55 @@ syncActiveCategoryUI(marketCategory);
 renderCart();
 loadProducts();
 
+
+/* Mavuno storefront page navigation: show one destination at a time. */
+(function initMavunoPages(){
+  const pageForHash = hash => ({
+    "#home":"home", "#story":"home", "#promise":"home",
+    "#produce":"shop", "#packs":"packs", "#track-order":"orders",
+    "#contact":"contact"
+  }[hash] || "home");
+  const setPage = (page, updateHash=false) => {
+    const allowed=["home","shop","packs","orders","contact"];
+    const next=allowed.includes(page)?page:"home";
+    document.body.dataset.mavunoPage=next;
+    document.querySelectorAll("[data-page-link]").forEach(link=>{
+      const active=link.dataset.pageLink===next;
+      link.classList.toggle("current",active);
+      if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
+    });
+    document.querySelectorAll(".mobile-bottom-nav a").forEach(link=>{
+      const active=pageForHash(link.getAttribute("href"))===next;
+      link.classList.toggle("current",active);
+      if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
+    });
+    if(updateHash){
+      const hash={home:"#home",shop:"#produce",packs:"#packs",orders:"#track-order",contact:"#contact"}[next];
+      if(location.hash!==hash)history.pushState(null,"",hash);
+    }
+    window.scrollTo({top:0,behavior:"auto"});
+  };
+  document.addEventListener("click",event=>{
+    const link=event.target.closest('a[href^="#"]');
+    if(!link)return;
+    const hash=link.getAttribute("href");
+    if(!["#home","#story","#promise","#produce","#packs","#track-order","#contact"].includes(hash))return;
+    event.preventDefault();
+    setPage(pageForHash(hash),true);
+  });
+  window.addEventListener("popstate",()=>setPage(pageForHash(location.hash)));
+  window.addEventListener("hashchange",()=>setPage(pageForHash(location.hash)));
+  const params=new URLSearchParams(location.search);
+  const requested=params.get("category");
+  if(requested==="Fruits"||requested==="Vegetables"){
+    const category=requested;
+    document.querySelectorAll("[data-market-category]").forEach(button=>{
+      if(button.dataset.marketCategory===category)button.click();
+    });
+  }
+  setPage(pageForHash(location.hash));
+})();
+
 /* Ask Mavuno: catalogue-aware customer help with verified store policies. */
 (function initAskMavuno(){
   const open=$("ask-mavuno-open"),panel=$("ask-mavuno-panel"),close=$("ask-mavuno-close"),form=$("ask-mavuno-form"),input=$("ask-mavuno-input"),messages=$("ask-mavuno-messages");
