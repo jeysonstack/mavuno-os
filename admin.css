@@ -502,3 +502,6 @@ html,body{background:var(--cream);color:var(--dark);font-family:Inter,Arial,sans
 .settings-error{background:#fff0ee;border-left-color:#c75a4b;color:#874037}
 @media(max-width:800px){.settings-layout{grid-template-columns:1fr}.settings-menu{position:static;display:flex;overflow-x:auto}.settings-tab{white-space:nowrap;width:auto;flex:0 0 auto}}
 @media(max-width:520px){.settings-layout{gap:10px}.settings-menu{padding:6px}.settings-tab{padding:10px;font-size:12px}.settings-option{align-items:flex-start;flex-direction:column}}
+
+/* Customer directory */
+.customer-search-field{max-width:440px;margin:16px 0}.customer-summary{display:flex;gap:6px;align-items:center;margin:12px 0 16px;color:var(--muted);font-size:12px}.customer-summary strong{color:var(--green);font-size:15px}.customer-history summary{cursor:pointer;color:var(--green);font-weight:700}.customer-order{padding:9px 0;border-bottom:1px solid #edf1f6;line-height:1.5}.customer-order:last-child{border-bottom:0}.customer-order small{color:var(--muted)}
