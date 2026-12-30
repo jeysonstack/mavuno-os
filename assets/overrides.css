@@ -418,3 +418,15 @@ body[data-mavuno-page="shop"] .catalogue-section-heading{margin-top:18px}
  .pack-type-card{border-radius:4px}
  .home-category-rail{gap:20px}
 }
+
+
+/* Mavuno installable app prompt */
+.app-install-prompt{position:fixed;right:16px;bottom:18px;z-index:80;display:flex;align-items:center;gap:14px;max-width:min(440px,calc(100vw - 32px));padding:13px 14px 13px 17px;background:#fbfaf6;border:1px solid #d8bd81;border-radius:12px;box-shadow:0 12px 36px #102a2030;color:#102a20}
+.app-install-prompt[hidden]{display:none}
+.app-install-prompt>div{display:grid;gap:3px;flex:1}
+.app-install-prompt strong{font-size:13px}
+.app-install-prompt small{font-size:11px;line-height:1.4;color:#5a5f56}
+.app-install-prompt button{border:0;cursor:pointer;font:inherit}
+#app-install-button{padding:9px 14px;background:#102a20;color:#fff;border-radius:7px;font-size:12px;font-weight:700}
+#app-install-dismiss{background:transparent;color:#596158;font-size:20px;line-height:1;padding:3px}
+@media(max-width:650px){.app-install-prompt{left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:none}}
