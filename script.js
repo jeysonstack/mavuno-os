@@ -82,14 +82,14 @@ function renderProducts(products) {
   const card = (p,index) => {
     const key=String(p.id), nameSlug=slug(p.name);
     const imageKey=PRODUCT_IMAGES[nameSlug]?nameSlug:(aliases[nameSlug]||Object.keys(PRODUCT_IMAGES).find(k=>nameSlug.includes(k))||(nameSlug.includes("pea")?"peas":null));
-    const image=PRODUCT_IMAGES[imageKey]||"https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=85";
+    const image=p.imageUrl||PRODUCT_IMAGES[imageKey]||"https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=85";
     const amount=cataloguePriceType==="Wholesale"?p.wholesalePrice:p.price;
     const price=amount==null||Number(amount)<=0?"Price on enquiry":"KSh "+Number(amount).toLocaleString("en-KE");
     const organic=p.is_organic||p.organic;
     return `<article class="product-card">
       <div class="product-image-wrap"><img src="${image}" alt="${safe(p.name)}" width="900" height="600" loading="lazy" decoding="async"></div>
       <div class="product-info"><div class="product-name-price"><h3>${safe(p.name)}</h3><strong>${price}</strong></div>
-      <p>${descriptions[index%descriptions.length]}</p>
+      <p>${safe(p.description||descriptions[index%descriptions.length])}</p>
       <div class="product-meta"><span class="product-review">${safe(p.unit||"unit")}</span><span class="product-organic">${organic?"Organic":"Fresh"}</span><button type="button" class="add-button" data-add="${safe(key)}" aria-label="Add ${safe(p.name)} to basket">+</button></div></div>
     </article>`;
   };
@@ -158,7 +158,7 @@ $("checkout").addEventListener("click",async()=>{
   if(formError)formError.hidden=true;
   const itemLines=pricedEntries.map(item=>"- "+item.product.name+" × "+item.quantity+(item.unitPrice==null?" (price to confirm)":" — KSh "+(item.unitPrice*item.quantity).toLocaleString("en-KE"))).join("\n");
   const total=pricedEntries.every(item=>item.unitPrice!=null)?pricedEntries.reduce((sum,item)=>sum+item.unitPrice*item.quantity,0):null;
-  const orderMessage=["Hello Mavuno Highlands, I'd like to place this order:","", "Order type: "+orderType,itemLines,"","Subtotal: "+(total==null?"Please confirm prices":"KSh "+total.toLocaleString("en-KE")),"Customer: "+name,"Phone: "+phone,"Delivery location: "+location,date?"Preferred delivery date: "+date:"",deliveryInstructions?"Delivery instructions: "+deliveryInstructions:"",lat!=null&&lng!=null?"Map pin: https://maps.google.com/?q="+lat+","+lng:"","Payment: "+paymentMethod,"Delivery fee: Please confirm using the agreed road-distance rate."].filter(Boolean).join("\n");
+  const orderMessage=["Hello Mavuno Highlands, I'd like to place this order:","", "Order type: "+orderType,itemLines,"","Subtotal: "+(total==null?"Please confirm prices":"KSh "+total.toLocaleString("en-KE")),"Customer: "+name,"Phone: "+phone,"Delivery location: "+location,date?"Preferred delivery date: "+date:"",deliveryInstructions?"Delivery instructions: "+deliveryInstructions:"",lat!=null&&lng!=null?"Map pin: https://maps.google.com/?q="+lat+","+lng:"","Payment: "+paymentMethod,"Delivery fee: " + (window.MAVUNO_DELIVERY_ESTIMATE ? "Estimated KSh "+window.MAVUNO_DELIVERY_ESTIMATE.deliveryFee+" ("+window.MAVUNO_DELIVERY_ESTIMATE.roadDistanceKm+" road km)" : "Please confirm using the agreed road-distance rate.") + ""].filter(Boolean).join("\n");
   const config=window.MAVUNO_SUPABASE_CONFIG;
   if(!config?.url||!config?.anonKey){if(formError){formError.textContent="Ordering is temporarily unavailable. Please contact Mavuno on WhatsApp.";formError.hidden=false}return}
   const button=$("checkout");button.disabled=true;button.textContent="Submitting order…";
@@ -166,7 +166,23 @@ $("checkout").addEventListener("click",async()=>{
     const response=await fetch(config.url+"/functions/v1/mavuno-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({customerName:name,customerPhone:phone,customerType:orderType,deliveryAddress:location,deliveryInstructions,deliveryLatitude:lat,deliveryLongitude:lng,requestedDeliveryDate:date,paymentMethod,items:entries.map(({product,quantity,type})=>({type:type||"product",id:String(product.id),quantity}))})});
     const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"We couldn't submit your order.");
     const submittedMessage=orderMessage+"\n\nOrder reference: "+result.orderReference+"\nStatus: Pending confirmation\nYour order has been recorded. Mavuno will confirm availability, pricing and delivery details.";
-    cart.clear();renderCart();window.MAVUNO_DELIVERY_PIN=null;
+    cart.clear();renderCart();async function estimateMavunoDelivery(lat,lng,note){
+  const baseLng=36.658775,baseLat=-1.215241;
+  try{
+    const response=await fetch("https://router.project-osrm.org/route/v1/driving/"+baseLng+","+baseLat+";"+lng+","+lat+"?overview=false",{signal:AbortSignal.timeout(7000)});
+    if(!response.ok)throw new Error("Routing service unavailable");
+    const data=await response.json();
+    if(data.code!=="Ok"||!data.routes?.[0])throw new Error("No driving route found");
+    const km=data.routes[0].distance/1000;
+    const fee=km<=6?0:Math.ceil(km-6)*30;
+    note.textContent="Estimated road distance: "+km.toFixed(1)+" km · Estimated delivery: "+(fee===0?"FREE":"KSh "+fee.toLocaleString("en-KE"))+". Final route and fee are confirmed by Mavuno.";
+    window.MAVUNO_DELIVERY_ESTIMATE={roadDistanceKm:Number(km.toFixed(2)),deliveryFee:fee};
+  }catch{
+    note.textContent="Map pin saved. We couldn't calculate a route right now; Mavuno will confirm the road distance and fee.";
+    window.MAVUNO_DELIVERY_ESTIMATE=null;
+  }
+}
+window.MAVUNO_DELIVERY_PIN=null;
     const confirmation=$("order-confirmation");
     $("cart-items").hidden=true;
     $("cart-panel").querySelector(".cart-bottom").hidden=true;
@@ -202,7 +218,7 @@ $("get-location")?.addEventListener("click",()=>{
   navigator.geolocation.getCurrentPosition(pos=>{
     window.MAVUNO_DELIVERY_PIN={lat:pos.coords.latitude,lng:pos.coords.longitude};
     $("customer-location").value="Pinned GPS location: "+pos.coords.latitude.toFixed(6)+", "+pos.coords.longitude.toFixed(6);
-    note.textContent="Location pin added. Mavuno will confirm the road distance and delivery fee.";
+    note.textContent="Location pin added. Calculating driving distance…";\n    estimateMavunoDelivery(pos.coords.latitude,pos.coords.longitude,note);
   },()=>{note.textContent="Could not get your location. Please enter your delivery address manually."},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 });
 $("tracking-form")?.addEventListener("submit",async e=>{
@@ -222,7 +238,7 @@ async function loadProducts(){
     try{
       const client=window.supabase.createClient(config.url,config.anonKey);
       const results=await Promise.all([
-        client.from("mh_products").select("id,name,unit,category,selling_price,retail_price,wholesale_price").eq("is_active",true).order("name"),
+        client.from("mh_products").select("id,name,unit,category,selling_price,retail_price,wholesale_price,stock_quantity,image_url,description").eq("is_active",true).order("name"),
         client.from("mh_packs").select("id,name,price,wholesale_price,wholesale_min_quantity").eq("is_active",true).order("sort_order")
       ]);
       if(results[0].error)throw results[0].error;
@@ -233,7 +249,7 @@ async function loadProducts(){
       const priceToggle=$("catalogue-price-type");
       if(priceToggle){priceToggle.value=cataloguePriceType;priceToggle.onchange=()=>{cataloguePriceType=priceToggle.value;document.querySelectorAll('input[name="market-order-type"]').forEach(input=>input.checked=input.value===cataloguePriceType);renderProducts(activeProducts);updatePackPrices()}}
       $("order-type").onchange=()=>{cataloguePriceType=$("order-type").value;if(priceToggle)priceToggle.value=cataloguePriceType;renderProducts(activeProducts);updatePackPrices();renderCart()};
-      renderProducts(products.map(p=>({id:p.id,name:p.name,unit:p.unit||"kg",category:p.category,price:p.retail_price??p.selling_price,wholesalePrice:p.wholesale_price})));
+      renderProducts(products.map(p=>({id:p.id,name:p.name,unit:p.unit||"kg",category:p.category,price:p.retail_price??p.selling_price,wholesalePrice:p.wholesale_price,stockQuantity:Number(p.stock_quantity||0),imageUrl:p.image_url||null,description:p.description||""})));
       updatePackPrices();
       document.querySelectorAll("[data-pack]").forEach(button=>button.addEventListener("click",()=>{
         const pack=packs.find(p=>p.name.toLowerCase().replace(" pack","")===button.dataset.pack.toLowerCase());
@@ -312,7 +328,7 @@ loadProducts();
     if(/\b(product|produce|fruit|vegetable|stock|available|have)\b/.test(q)){
       const list=activeProducts.filter(p=>p&&p.name).slice(0,18);
       if(!list.length)return "Our live product catalogue is not available right now. Please try the shop again shortly or contact our team on WhatsApp.";
-      const names=list.map(p=>p.name+" ("+money(cataloguePriceType==="Wholesale"?p.wholesalePrice:p.price)+")");
+      const names=list.map(p=>p.name+" ("+money(cataloguePriceType==="Wholesale"?p.wholesalePrice:p.price)+", "+(Number(p.stockQuantity)>0?"listed stock: "+Number(p.stockQuantity).toLocaleString("en-KE")+" "+(p.unit||"units"):"availability to confirm")+")");
       return "Here are some products currently listed in our catalogue: "+names.join(", ")+". Open the shop to see the full selection and add items to your basket. Availability is confirmed when your order is reviewed.";
     }
     if(/\b(price|cost|how much|wholesale|retail)\b/.test(q)){
