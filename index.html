@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102a20">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102a20"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="Mavuno Highlands — fresh fruits and vegetables from Kenya's highlands, for homes and businesses. Fresh from the highlands. Direct to you.">
 <title>Mavuno Highlands | Fresh from the highlands. Direct to you.</title>
 <meta property="og:type" content="website"><meta property="og:title" content="Mavuno Highlands"><meta property="og:description" content="Fresh fruits and vegetables for homes and businesses. Fresh from the highlands. Direct to you."><meta property="og:url" content="https://jeysonstack.github.io/mavuno-os/"><meta property="og:image" content="https://jeysonstack.github.io/mavuno-os/assets/badge.png"><link rel="canonical" href="https://jeysonstack.github.io/mavuno-os/">
@@ -124,5 +124,34 @@
 <div class="cart-items" id="cart-items"><p class="cart-empty">Your basket is waiting for something fresh.</p></div>
 <div class="cart-bottom"><div class="cart-total"><span>Items in your basket</span><strong id="cart-total">0 items</strong></div><div class="basket-subtotal"><span>Produce subtotal</span><strong id="basket-subtotal">Pending price confirmation</strong></div><div class="checkout-details"><label for="order-type">Order type</label><select id="order-type"><option value="Retail">Retail</option><option value="Wholesale">Wholesale</option></select><label for="customer-name">Your name / business</label><input id="customer-name" type="text" autocomplete="name" placeholder="Name or business name"><label for="customer-phone">Your phone number</label><input id="customer-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+254…"><label for="customer-location">Delivery location / address</label><input id="customer-location" type="text" autocomplete="street-address" placeholder="Town, area or delivery address" required><button type="button" class="button button-outline" id="get-location">Use my current location / map pin</button><small id="delivery-coordinates" class="cart-disclaimer">A GPS pin lets us calculate the road distance and delivery estimate automatically.</small><label for="delivery-instructions">Delivery instructions (optional)</label><input id="delivery-instructions" type="text" maxlength="350" placeholder="Landmark, gate or directions"><label for="delivery-date">Preferred delivery date</label><input id="delivery-date" type="date"><label for="payment-method">How would you like to pay?</label><select id="payment-method"><option value="Pay on delivery">Pay after delivery</option><option value="mpesa" disabled>M-Pesa online — coming soon</option></select><p class="cart-disclaimer">Payment is made after delivery. Delivery is free within 6 km by road from our Gitaru dispatch base, then KSh 30 per additional kilometre. Our team confirms the driving distance and fee before dispatch.</p></div><p id="checkout-error" class="form-error" role="alert" hidden></p>
 <button class="button button-dark checkout-button" id="checkout">Submit order <span>→</span></button><p class="cart-disclaimer">Your order is recorded in the management system. After submitting, you can review your confirmation and send the order details to Mavuno on WhatsApp.</p></div><section id="order-confirmation" class="order-confirmation" hidden aria-live="polite"></section></aside>
+<aside class="app-install-prompt" id="app-install-prompt" hidden aria-label="Install Mavuno app"><div><strong>Take Mavuno with you</strong><small>Add Mavuno to your home screen for quick access.</small></div><button type="button" id="app-install-button">Install</button><button type="button" id="app-install-dismiss" aria-label="Dismiss install prompt">×</button></aside>
+<script>
+(() => {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  }
+  let installPrompt = null;
+  const panel = document.getElementById("app-install-prompt");
+  const installButton = document.getElementById("app-install-button");
+  const dismissButton = document.getElementById("app-install-dismiss");
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    if (panel && !sessionStorage.getItem("mavuno-install-dismissed")) panel.hidden = false;
+  });
+  installButton?.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    if (panel) panel.hidden = true;
+  });
+  dismissButton?.addEventListener("click", () => {
+    if (panel) panel.hidden = true;
+    sessionStorage.setItem("mavuno-install-dismissed", "1");
+  });
+  window.addEventListener("appinstalled", () => { if (panel) panel.hidden = true; });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="ask-mavuno-responses.js?v=1"></script><script src="script.js?v=mavuno-pack-types-20261230"></script>
 </body></html>
