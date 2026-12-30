@@ -310,3 +310,53 @@ html,body{background:var(--cream);color:var(--dark);font-family:Inter,Arial,sans
 .low-stock-panel .stock-watch-row strong{font-size:12px}
 .low-stock-panel .stock-watch-row small{font-size:10px}
 .low-stock-panel .stock-warning{background:#f8edcf;color:#89651d;font-weight:700}
+
+/* Mobile navigation: keep every management section visible instead of hiding
+   links in a sideways-scrolling strip. Preserve Mavuno's forest-green palette. */
+@media (max-width:800px){
+  .sidebar{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    width:100%;
+    height:auto;
+    min-height:0;
+    padding:14px 13px 12px;
+    overflow:visible;
+    background:var(--green);
+  }
+  .sidebar nav{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+    width:100%;
+    max-width:100%;
+    overflow:visible;
+  }
+  .sidebar .nav-link{
+    display:block;
+    width:100%;
+    min-width:0;
+    padding:11px 9px;
+    white-space:normal;
+    text-align:left;
+    line-height:1.35;
+    background:#ffffff12;
+    color:#e7f2ea;
+    border-radius:6px;
+    font-size:12px;
+  }
+  .sidebar .nav-link:hover,
+  .sidebar .nav-link.active{
+    background:#ffffff24;
+    color:var(--gold);
+  }
+  .sidebar .back-link{
+    display:block;
+    margin-top:9px;
+    padding:10px 9px 2px;
+  }
+}
+@media (max-width:380px){
+  .sidebar nav{grid-template-columns:minmax(0,1fr)}
+}
