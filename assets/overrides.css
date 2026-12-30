@@ -284,10 +284,10 @@
 /* Compact horizontal product cards: based on the supplied sizing */
 @media(max-width:650px){
  .marketplace-product-grid{grid-auto-columns:42%}
- .marketplace-product-grid .product-card{flex:0 0 42%;padding:6px}
- .marketplace-product-grid .product-card img{width:100%;height:90px;object-fit:cover}
- .marketplace-product-grid .product-card .product-image-wrap{height:90px}
- .marketplace-product-grid .product-card .product-info{padding:6px}
+ .marketplace-product-grid .product-card{flex:0 0 42%;padding:5px}
+ .marketplace-product-grid .product-card img{width:100%;height:75px;object-fit:cover}
+ .marketplace-product-grid .product-card .product-image-wrap{height:75px}
+ .marketplace-product-grid .product-card .product-info{padding:5px}
  .marketplace-product-grid .product-card h3,
  .marketplace-product-grid .product-card strong,
  .marketplace-product-grid .product-card p,
