@@ -218,7 +218,8 @@ $("get-location")?.addEventListener("click",()=>{
   navigator.geolocation.getCurrentPosition(pos=>{
     window.MAVUNO_DELIVERY_PIN={lat:pos.coords.latitude,lng:pos.coords.longitude};
     $("customer-location").value="Pinned GPS location: "+pos.coords.latitude.toFixed(6)+", "+pos.coords.longitude.toFixed(6);
-    note.textContent="Location pin added. Calculating driving distance…";\n    estimateMavunoDelivery(pos.coords.latitude,pos.coords.longitude,note);
+    note.textContent="Location pin added. Calculating driving distance…";
+    estimateMavunoDelivery(pos.coords.latitude,pos.coords.longitude,note);
   },()=>{note.textContent="Could not get your location. Please enter your delivery address manually."},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 });
 $("tracking-form")?.addEventListener("submit",async e=>{
