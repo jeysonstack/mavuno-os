@@ -183,7 +183,7 @@ function renderCart() {
   const live=$("cart-live"); if(live) live.textContent=count?count+" item"+(count===1?"":"s")+" in your basket":"Your basket is empty";
   $("cart-items").innerHTML = priced.length ? priced.map(({product,quantity,type,unitPrice}) => `
     <div class="cart-row">
-      <img class="cart-item-image" src="${productImageFor(product)||"assets/product-placeholder.svg"}" alt="${safe(product.name)}" loading="lazy">
+      <img class="cart-item-image" src="${productImageFor(product)||"assets/badge.webp"}" alt="${safe(product.name)}" loading="lazy">
       <div class="cart-item-info"><strong>${safe(product.name)}</strong><small>${type==="pack"?"Mavuno Pack":"Produce"} · ${safe(product.unit||"unit")}</small><small class="cart-line-price">${unitPrice==null?"Price to be confirmed":"KSh "+unitPrice.toLocaleString("en-KE")+" each · KSh "+(unitPrice*quantity).toLocaleString("en-KE")}</small></div>
       <div class="quantity-controls"><button data-minus="${safe(product.id)}" data-type="${type||"product"}" aria-label="Remove one ${safe(product.name)}">−</button><span>${quantity}</span><button data-plus="${safe(product.id)}" data-type="${type||"product"}" aria-label="Add one ${safe(product.name)}">+</button></div>
       <button class="remove-item" data-remove="${safe(product.id)}" data-type="${type||"product"}" aria-label="Remove ${safe(product.name)}">Remove</button>
