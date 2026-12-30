@@ -211,3 +211,26 @@ td{color:#354239}
 .field input:focus,.field select:focus{outline:2px solid #e6d7b6;border-color:var(--gold)}
 .order-status{border-color:var(--line);color:var(--green)}
 #view-orders .table-wrap:focus-visible,#view-web-orders .table-wrap:focus-visible{outline-color:var(--gold)}
+
+
+/* ERP-style overview composition based on the supplied reference, in Mavuno colours. */
+.mavuno-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-areas:"sales stock" "kpis recent";gap:17px;align-items:stretch}
+.mavuno-overview>.panel{margin:0;min-width:0}
+.overview-sales{grid-area:sales}
+.overview-stock{grid-area:stock}
+.overview-kpis{grid-area:kpis}
+.overview-recent{grid-area:recent}
+.overview-sales-total{display:grid;gap:7px;padding:13px 0 18px;border-bottom:1px solid var(--line)}
+.overview-sales-total strong{font:700 clamp(28px,3vw,38px) Georgia,serif;color:var(--green);overflow-wrap:anywhere}
+.overview-sales-total span,.overview-sales-meta span,.stock-total span{font-size:11px;color:var(--muted)}
+.overview-sales-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:15px}
+.overview-sales-meta>div{display:grid;gap:5px}
+.overview-sales-meta strong,.stock-total strong{font:700 23px Georgia,serif;color:var(--green)}
+.stock-total{display:flex;align-items:baseline;gap:10px;padding:0 0 10px}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi-tile{display:grid;gap:8px;padding:14px;border:1px solid var(--line);border-radius:7px;background:#faf9f5;min-width:0}
+.kpi-tile span{font-size:11px;color:var(--muted)}
+.kpi-tile strong{font:700 21px Georgia,serif;color:var(--green);overflow-wrap:anywhere}
+.overview-recent .table-wrap{max-width:100%;overflow-x:auto}
+@media(max-width:900px){.mavuno-overview{grid-template-columns:minmax(0,1fr);grid-template-areas:"sales" "stock" "kpis" "recent"}}
+@media(max-width:440px){.mavuno-overview{gap:12px}.overview-sales-meta{grid-template-columns:1fr 1fr}.kpi-tile{padding:11px}}
