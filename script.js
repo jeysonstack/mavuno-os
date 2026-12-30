@@ -295,13 +295,13 @@ async function loadProducts(){
       const client=window.supabase.createClient(config.url,config.anonKey);
       const results=await Promise.all([
         client.from("mh_products").select("id,name,unit,category,selling_price,retail_price,wholesale_price,stock_quantity,image_url,description").eq("is_active",true).order("name"),
-        client.from("mh_packs").select("id,name,price,wholesale_price,wholesale_min_quantity").eq("is_active",true).order("sort_order")
+        client.from("mh_packs").select("id,name,description,price,wholesale_price,wholesale_min_quantity").eq("is_active",true).order("sort_order")
       ]);
       if(results[0].error)throw results[0].error;
       if(results[1].error)throw results[1].error;
       const products=results[0].data||[],packs=results[1].data||[];
       window.MAVUNO_ACTIVE_PACKS=packs;
-      const updatePackPrices=()=>document.querySelectorAll("[data-pack-price]").forEach(el=>{const pack=packs.find(p=>p.name.toLowerCase().replace(" pack","")===el.dataset.packPrice.toLowerCase());const amount=cataloguePriceType==="Wholesale"?pack?.wholesale_price:pack?.price;el.textContent=amount==null?"Price on enquiry":"KES "+Number(amount).toLocaleString("en-KE")});
+      const updatePackPrices=()=>document.querySelectorAll("[data-pack-price]").forEach(el=>{const pack=packs.find(p=>p.name.toLowerCase().replace(/\\s*pack$/,"")===el.dataset.packPrice.toLowerCase());const amount=cataloguePriceType==="Wholesale"?pack?.wholesale_price:pack?.price;el.textContent=amount==null?"Price on enquiry":"KES "+Number(amount).toLocaleString("en-KE")});
       const priceToggle=$("catalogue-price-type");
       if(priceToggle){priceToggle.value=cataloguePriceType;priceToggle.onchange=()=>{cataloguePriceType=priceToggle.value;document.querySelectorAll('input[name="market-order-type"]').forEach(input=>input.checked=input.value===cataloguePriceType);renderProducts(activeProducts);updatePackPrices()}}
       $("order-type").onchange=()=>{cataloguePriceType=$("order-type").value;if(priceToggle)priceToggle.value=cataloguePriceType;renderProducts(activeProducts);updatePackPrices();renderCart()};
@@ -309,7 +309,7 @@ async function loadProducts(){
       updatePackPrices();
       renderPersonalCollection();
       document.querySelectorAll("[data-pack]").forEach(button=>button.addEventListener("click",()=>{
-        const pack=packs.find(p=>p.name.toLowerCase().replace(" pack","")===button.dataset.pack.toLowerCase());
+        const pack=packs.find(p=>p.name.toLowerCase().replace(/\\s*pack$/,"")===button.dataset.pack.toLowerCase());
         const selectedPack=pack||{id:"enquiry-"+slug(button.dataset.pack),name:button.dataset.pack+" Pack",unit:"pack",price:null,wholesale_price:null};
         const key="pack:"+selectedPack.id,current=cart.get(key);
         cart.set(key,{product:{...selectedPack,unit:"pack"},quantity:(current?.quantity||0)+1,type:"pack"});
