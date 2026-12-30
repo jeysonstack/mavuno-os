@@ -237,6 +237,8 @@ $("checkout").addEventListener("click",async()=>{
 });
 $("contact-whatsapp").href=whatsappUrl("Hello Mavuno Highlands, I'd like to make an enquiry.");
 $("year").textContent=new Date().getFullYear();
+const deliveryDateInput=$("delivery-date");
+if(deliveryDateInput){const today=new Date();const localToday=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");deliveryDateInput.min=localToday;}
 // The marketplace header may intentionally omit the expandable navigation.
 const menuToggle=$("menu-toggle"),mainNav=$("main-nav");
 if(menuToggle&&mainNav){
