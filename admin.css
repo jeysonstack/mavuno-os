@@ -169,3 +169,45 @@ body{min-width:0}
   #view-orders .table-wrap,#view-web-orders .table-wrap{max-width:100%;width:100%}
   #view-orders .table-wrap table,#view-web-orders .table-wrap table{min-width:980px}
 }
+
+
+/* Mavuno brand-colour restoration: retain the ERP layout, restore original palette. */
+:root{
+  --green:#173d2d;
+  --dark:#101b16;
+  --gold:#c6a15b;
+  --cream:#f7f5ee;
+  --line:#e7e4db;
+  --muted:#68736c;
+}
+body{background:var(--cream);color:var(--dark)}
+.sidebar{background:var(--green);color:#fff;box-shadow:4px 0 18px #173d2d12}
+.brand span{color:var(--gold)}
+.brand small{color:#d6dfd8}
+.nav-link,.back-link{color:#e6eee8}
+.nav-link:hover,.nav-link.active{background:#ffffff1b;color:var(--gold)}
+.back-link{border-top-color:#ffffff30}
+.topbar h1,.panel h2,dialog h2,.auth-panel h2,#org-setup h2{color:var(--green)}
+.eyebrow{color:#a47d35}
+.local-tag{background:#eee7d7;color:#735b2e}
+.stat,.panel{background:#fff;border-color:var(--line);box-shadow:0 3px 14px #173d2d0a}
+.stat span{color:var(--muted)}
+.stat strong{color:var(--green)}
+.stat-highlight{border-color:#e7dfcd;background:linear-gradient(145deg,#fff,#faf8f2)}
+.primary{background:var(--green);color:#fff}
+.primary:hover{background:#245b42}
+.secondary{background:#eeeae0;color:var(--dark)}
+.secondary:hover{background:#e5dfd1}
+th{color:var(--muted)}
+th,td{border-bottom-color:var(--line)}
+td{color:#354239}
+.status{background:#edf2ed;color:var(--green)}
+.notice{background:#f0eadc;border-left-color:var(--gold);color:#62583f}
+.stock-watch-row{border-bottom-color:var(--line)}
+.stock-watch-row strong{color:var(--green)}
+.stock-watch-row small{color:var(--muted)}
+.stock-warning{color:#805b25;background:#f5eddd}
+.field input,.field select{border-color:var(--line)}
+.field input:focus,.field select:focus{outline:2px solid #e6d7b6;border-color:var(--gold)}
+.order-status{border-color:var(--line);color:var(--green)}
+#view-orders .table-wrap:focus-visible,#view-web-orders .table-wrap:focus-visible{outline-color:var(--gold)}
