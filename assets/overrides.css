@@ -302,3 +302,38 @@
  .mobile-bottom-nav .mobile-basket-link>span{font-size:19px;line-height:1.2}
  .mobile-bottom-nav .mobile-basket-link b{position:absolute;top:-2px;right:calc(50% - 23px);min-width:16px;height:16px;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:#c8a96a;color:#102a20;font-size:9px;line-height:1}
 }
+
+
+/* Separate storefront destinations: one focused page at a time. */
+.page-nav{display:flex;align-items:center;justify-content:center;gap:30px;padding:12px 22px;background:#fbfaf6;border-bottom:1px solid #e9e5da}
+.page-nav a{color:#526052;font-size:12px;font-weight:700;text-decoration:none;padding:7px 2px;border-bottom:2px solid transparent}
+.page-nav a.current,.page-nav a[aria-current="page"]{color:#102a20;border-color:#c8a96a}
+body[data-mavuno-page="home"] #main>section:not(.hero),
+body[data-mavuno-page="shop"] #main>section:not(#produce),
+body[data-mavuno-page="packs"] #main>section:not(#packs),
+body[data-mavuno-page="orders"] #main>section:not(#track-order),
+body[data-mavuno-page="contact"] #main>section:not(#contact){display:none!important}
+body[data-mavuno-page="home"] .home-actions,
+body[data-mavuno-page="home"] .freshness-strip{display:flex}
+body:not([data-mavuno-page="home"]) .home-actions,
+body:not([data-mavuno-page="home"]) .freshness-strip,
+body:not([data-mavuno-page="home"]) .home-welcome,
+body:not([data-mavuno-page="home"]) .home-category-rail,
+body:not([data-mavuno-page="home"]) .site-footer{display:none!important}
+body[data-mavuno-page="home"] .site-footer{display:block}
+body[data-mavuno-page="shop"] .home-category-rail{display:none}
+body[data-mavuno-page="shop"] .produce-section{min-height:calc(100vh - 150px)}
+body[data-mavuno-page="packs"] .packs-section{min-height:calc(100vh - 150px)}
+body[data-mavuno-page="orders"] .tracking-section{min-height:calc(100vh - 150px)}
+body[data-mavuno-page="contact"] .contact-section{min-height:calc(100vh - 150px)}
+body[data-mavuno-page="shop"] .catalogue-section-heading{margin-top:18px}
+@media(max-width:650px){
+ .page-nav,.mobile-quick-nav{display:none!important}
+ body[data-mavuno-page="home"] .site-footer{display:none}
+ body[data-mavuno-page="home"] .hero{margin-top:12px}
+ body[data-mavuno-page="shop"] .produce-section.marketplace-section{padding-top:18px}
+ body[data-mavuno-page="packs"] .packs-section,body[data-mavuno-page="orders"] .tracking-section,body[data-mavuno-page="contact"] .contact-section{padding-top:30px}
+ .cart-panel{position:fixed;inset:0;width:100%;height:100dvh;max-height:100dvh;border-radius:0;z-index:90;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
+ .cart-panel.open{transform:translateX(0)}
+ .cart-overlay{z-index:89}
+}
