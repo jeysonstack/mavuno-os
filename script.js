@@ -61,9 +61,11 @@ function renderPersonalCollection(){
   const packs=window.MAVUNO_ACTIVE_PACKS||[],prior=history.packs?.[0]||null;
   const current=prior&&packs.find(p=>String(p.id)===prior.id);
   const levels=["Basic","Standard","Family","Signature"];
-  const priorLevel=prior?.name?.replace(/\s*pack$/i,"")||"";
+  const priorMatch=prior?.name?.match(/^(Fruit|Vegetable|Mixed)\s+(Basic|Standard|Family|Signature)(?:\s+Pack)?$/i);
+  const priorCategory=priorMatch?.[1]||"";
+  const priorLevel=priorMatch?.[2]||"";
   const nextName=levels[levels.indexOf(priorLevel)+1];
-  const upgrade=nextName&&packs.find(p=>p.name.toLowerCase().replace(/\s*pack$/,"")===nextName.toLowerCase());
+  const upgrade=nextName&&packs.find(p=>new RegExp("^"+priorCategory+"\\s+"+nextName+"(?:\\s+Pack)?$","i").test(p.name));
   const recentProducts=(history.products||[]).map(item=>item.name).filter(Boolean);
   const price=pack=>{const value=history.orderType==="Wholesale"?pack.wholesale_price:pack.price;return value==null||Number(value)<=0?"Price on enquiry":"KSh "+Number(value).toLocaleString("en-KE")};
   let cards="";
@@ -204,18 +206,22 @@ $("checkout").addEventListener("click",async()=>{
   const orderType=$("order-type").value;
   const pricedEntries=entries.map(({product,quantity,type})=>({product,quantity,type,unitPrice:cartItemPrice(product,type,orderType)}));
   const unavailable=pricedEntries.some(item=>item.unitPrice==null);
-  const name=$("customer-name").value.trim(), phone=$("customer-phone").value.trim(), location=$("customer-location").value.trim(), date=$("delivery-date").value, paymentMethod=$("payment-method").value, deliveryInstructions=$("delivery-instructions").value.trim(), lat=window.MAVUNO_DELIVERY_PIN?.lat??null, lng=window.MAVUNO_DELIVERY_PIN?.lng??null;
+  const name=$("customer-name").value.trim(), phone=$("customer-phone").value.trim(), location=$("customer-location").value.trim(), date=$("delivery-date").value, paymentMethod=$("payment-method").value, deliveryInstructions=$("delivery-instructions").value.trim(), orderNotes=$("order-notes")?.value.trim()||"", lat=window.MAVUNO_DELIVERY_PIN?.lat??null, lng=window.MAVUNO_DELIVERY_PIN?.lng??null;
+  const digits=phone.replace(/\D/g,"");
+  if(digits.length<9||digits.length>15){if(formError){formError.textContent="Please enter a valid phone number, including the country code if needed.";formError.hidden=false}$("customer-phone").focus();return}
+  if(date&&date<new Date().toISOString().slice(0,10)){if(formError){formError.textContent="Please choose today or a future preferred delivery date.";formError.hidden=false}$("delivery-date").focus();return}
+  const combinedInstructions=[deliveryInstructions,orderNotes?"Order preferences: "+orderNotes:""].filter(Boolean).join(" | ");
   const formError=$("checkout-error");
   if(!name||!phone||!location){if(formError){formError.textContent="Please enter your name, phone number and delivery location.";formError.hidden=false}const missing=!name?$("customer-name"):!phone?$("customer-phone"):$("customer-location");if(missing)missing.focus();return}
   if(formError)formError.hidden=true;
   const itemLines=pricedEntries.map(item=>"- "+item.product.name+" × "+item.quantity+(item.unitPrice==null?" (price to confirm)":" — KSh "+(item.unitPrice*item.quantity).toLocaleString("en-KE"))).join("\n");
   const total=pricedEntries.every(item=>item.unitPrice!=null)?pricedEntries.reduce((sum,item)=>sum+item.unitPrice*item.quantity,0):null;
-  const orderMessage=["Hello Mavuno Highlands, I'd like to place this order:","", "Order type: "+orderType,itemLines,"","Subtotal: "+(total==null?"Please confirm prices":"KSh "+total.toLocaleString("en-KE")),"Customer: "+name,"Phone: "+phone,"Delivery location: "+location,date?"Preferred delivery date: "+date:"",deliveryInstructions?"Delivery instructions: "+deliveryInstructions:"",lat!=null&&lng!=null?"Map pin: https://maps.google.com/?q="+lat+","+lng:"","Payment: "+paymentMethod,"Delivery fee: " + (window.MAVUNO_DELIVERY_ESTIMATE ? "Estimated KSh "+window.MAVUNO_DELIVERY_ESTIMATE.deliveryFee+" ("+window.MAVUNO_DELIVERY_ESTIMATE.roadDistanceKm+" road km)" : "Please confirm using the agreed road-distance rate.") + ""].filter(Boolean).join("\n");
+  const orderMessage=["Hello Mavuno Highlands, I'd like to place this order:","", "Order type: "+orderType,itemLines,"","Subtotal: "+(total==null?"Please confirm prices":"KSh "+total.toLocaleString("en-KE")),"Customer: "+name,"Phone: "+phone,"Delivery location: "+location,date?"Preferred delivery date: "+date:"",deliveryInstructions?"Delivery instructions: "+deliveryInstructions:"",orderNotes?"Order preferences: "+orderNotes:"",lat!=null&&lng!=null?"Map pin: https://maps.google.com/?q="+lat+","+lng:"","Payment: "+paymentMethod,"Delivery fee: " + (window.MAVUNO_DELIVERY_ESTIMATE ? "Estimated KSh "+window.MAVUNO_DELIVERY_ESTIMATE.deliveryFee+" ("+window.MAVUNO_DELIVERY_ESTIMATE.roadDistanceKm+" road km)" : "Please confirm using the agreed road-distance rate.") + ""].filter(Boolean).join("\n");
   const config=window.MAVUNO_SUPABASE_CONFIG;
   if(!config?.url||!config?.anonKey){if(formError){formError.textContent="Ordering is temporarily unavailable. Please contact Mavuno on WhatsApp.";formError.hidden=false}return}
   const button=$("checkout");button.disabled=true;button.textContent="Submitting order…";
   try{
-    const response=await fetch(config.url+"/functions/v1/mavuno-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({customerName:name,customerPhone:phone,customerType:orderType,deliveryAddress:location,deliveryInstructions,deliveryLatitude:lat,deliveryLongitude:lng,requestedDeliveryDate:date,paymentMethod,items:entries.map(({product,quantity,type})=>({type:type||"product",id:String(product.id),quantity}))})});
+    const response=await fetch(config.url+"/functions/v1/mavuno-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({customerName:name,customerPhone:phone,customerType:orderType,deliveryAddress:location,deliveryInstructions:combinedInstructions,deliveryLatitude:lat,deliveryLongitude:lng,requestedDeliveryDate:date,paymentMethod,items:entries.map(({product,quantity,type})=>({type:type||"product",id:String(product.id),quantity}))})});
     const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"We couldn't submit your order.");
     const submittedMessage=orderMessage+"\n\nOrder reference: "+result.orderReference+"\nStatus: Pending confirmation"+(result.roadDistanceKm!=null?"\nRoad distance: "+Number(result.roadDistanceKm).toFixed(1)+" km":"")+(result.deliveryFee!=null?"\nEstimated delivery fee: KSh "+Number(result.deliveryFee).toLocaleString("en-KE"):"\nDelivery fee: Mavuno to confirm")+"\nYour order has been recorded. Mavuno will confirm availability, pricing and delivery details.";
     savePersonalCollection(entries,orderType);
@@ -282,8 +288,9 @@ $("tracking-form")?.addEventListener("submit",async e=>{
   btn.disabled=true;out.textContent="Checking your order…";
   try{
     const config=window.MAVUNO_SUPABASE_CONFIG;
+    if(!config?.url||!config?.anonKey)throw new Error("Order tracking is temporarily unavailable. Please contact Mavuno on WhatsApp.");
     const response=await fetch(config.url+"/functions/v1/mavuno-track-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({reference:$("tracking-reference").value.trim(),phone:$("tracking-phone").value.trim()})});
-    const result=await response.json();if(!response.ok)throw new Error(result.error||"Order not found.");
+    const result=await response.json();if(!response.ok||result.success===false)throw new Error(result.error||"We couldn't find an order matching those details.");
     out.textContent="Order "+result.orderReference+" · "+result.status+" · Delivery: "+(result.deliveryStatus||"Pending")+(result.roadDistanceKm!=null?" · Road distance: "+Number(result.roadDistanceKm).toFixed(1)+" km":"")+" · Payment: "+(result.paymentStatus||"Awaiting confirmation")+(result.deliveryFee!=null?" · Delivery fee: KES "+Number(result.deliveryFee).toLocaleString("en-KE"):" · Delivery fee to be confirmed")+(result.totalAmount!=null?" · Total: KES "+Number(result.totalAmount).toLocaleString("en-KE"):"");
   }catch(err){out.textContent=err.message||"Unable to check order."}finally{btn.disabled=false}
 });
