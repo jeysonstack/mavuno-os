@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),money=n=>"KES "+Number(n||0).toLocaleString("en-KE",{maximumFractionDigits:2}),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cfg=window.MAVUNO_SUPABASE_CONFIG,client=window.supabase?.createClient(cfg?.url||"",cfg?.anonKey||"");let user=null,org=null,role="staff",data={products:[],packs:[],suppliers:[],purchases:[],orders:[],items:[],deliveries:[],webOrders:[],webOrderItems:[],reviews:[],deliverySettings:null},kind="";
-const views=["overview","inventory","packs","suppliers","purchases","orders","customers","web-orders","deliveries","reports","analytics","settings"];
+const views=["overview","inventory","packs","suppliers","purchases","orders","customers","reviews","web-orders","deliveries","reports","analytics","settings"];
 function message(s){$("auth-message").textContent=s}
 function show(v){views.forEach(x=>$("view-"+x).classList.toggle("active",x===v));document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("page-title").textContent=({overview:"Business overview",inventory:"Produce inventory",packs:"Mavuno Packs",suppliers:"Supplier directory",purchases:"Purchases",orders:"Sales & orders",customers:"Customers","web-orders":"Website orders & payments",deliveries:"Deliveries",reports:"Business reports",analytics:"Sales & business analytics",settings:"Settings"})[v]}
 const mobileMenu=$("mobile-menu-toggle"),mobileBackdrop=$("mobile-nav-backdrop"),sidebar=document.querySelector(".sidebar");
