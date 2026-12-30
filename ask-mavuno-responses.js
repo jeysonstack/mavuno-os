@@ -27,7 +27,7 @@
     const list = packs();
     if (!list.length) return "I can't reach the live Mavuno Packs list right now. Please try the Packs page again shortly or ask our team on WhatsApp.";
     return "These are the Mavuno Packs currently listed: " + list.map(p => p.name + " (" + money(packPrice(p)) + ")").join(", ") +
-      ". Select a pack on the Packs page to add it to your basket. Contents and availability should be confirmed by the Mavuno team.";
+      ". Choose from Fruit, Vegetable or Mixed Packs, each available in Basic, Standard, Family and Signature sizes. The team confirms exact contents, quantities and final price before preparation.";
   };
   const reply = question => {
     const q = normalize(question);
