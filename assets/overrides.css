@@ -111,3 +111,99 @@
  .ask-mavuno-open small{display:none}
 }
 @media(max-width:360px){.floating-whatsapp{padding:9px 10px}.floating-whatsapp span:last-child{font-size:10px}}
+
+
+/* Mobile storefront refinement — compact welcome, clearer shopping hierarchy */
+@media (max-width:650px){
+  body{padding:0 0 max(18px,env(safe-area-inset-bottom));}
+  .marketplace-header{
+    position:relative;
+    width:100%;
+    border-radius:0;
+    padding:10px 14px 11px;
+    box-shadow:0 3px 14px rgba(16,42,32,.05);
+  }
+  .marketplace-header .brand-mark{width:40px;height:40px}
+  .market-search{height:46px;margin-top:7px;border:1px solid #dedbcc;border-radius:12px;background:#fff;padding:0 13px}
+  .mobile-quick-nav{
+    top:0;
+    gap:7px;
+    padding:9px 12px;
+    background:rgba(251,250,246,.97);
+    box-shadow:0 5px 14px rgba(16,42,32,.045);
+  }
+  .mobile-quick-nav a{min-height:40px;padding:0 14px;font-size:12px}
+  .hero{
+    width:calc(100% - 20px);
+    margin:12px 10px 16px;
+    min-height:350px;
+    border-radius:16px;
+    background-position:center;
+  }
+  .hero-image{background-position:58% center}
+  .hero-shade{background:linear-gradient(90deg,rgba(7,25,17,.88),rgba(7,25,17,.58) 68%,rgba(7,25,17,.25))}
+  .hero-content{padding:40px 22px 76px;max-width:100%}
+  .hero .eyebrow{font-size:9px;letter-spacing:1.7px;margin-bottom:13px}
+  .hero h1{font-size:clamp(34px,9vw,43px);line-height:1.12;letter-spacing:-1.1px;margin-bottom:13px}
+  .hero-copy{font-size:13px;line-height:1.65;max-width:34ch}
+  .hero-actions{gap:15px;margin-top:20px}
+  .hero-actions .button{min-height:46px;padding:12px 15px;font-size:10px}
+  .hero-actions .text-link{font-size:10px}
+  .hero-note{left:22px;bottom:20px;font-size:7px;letter-spacing:1.2px}
+  .hero-index{right:18px;bottom:22px;font-size:10px}
+  .produce-section.marketplace-section{
+    width:100%;margin:0;padding:18px 14px 26px;border-radius:0;background:#f3f1e9;
+    gap:15px;
+  }
+  .market-feature-row{margin:0 0 12px;gap:8px}
+  .market-feature-row .feature-pill{min-height:40px;padding:8px 14px;font-size:12px}
+  .category-tabs{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:0 0 14px;scrollbar-width:none}
+  .category-tabs::-webkit-scrollbar{display:none}
+  .category-tab{flex:0 0 auto;min-height:40px;padding:8px 13px;font-size:11px}
+  .catalogue-section-heading{margin:5px 0 12px}
+  .catalogue-section-heading h2{font-size:22px}
+  .marketplace-product-grid{gap:11px;margin-bottom:19px}
+  .marketplace-product-grid .product-card{border-radius:13px;box-shadow:0 5px 16px rgba(24,45,32,.055)}
+  .marketplace-product-grid .product-image-wrap{height:145px;background:#fff}
+  .marketplace-product-grid .product-card img{padding:7px}
+  .marketplace-product-grid .product-info{padding:11px 10px 12px}
+  .marketplace-product-grid .product-name-price h3{font-size:14px;line-height:1.35}
+  .marketplace-product-grid .product-name-price strong{font-size:13px}
+  .marketplace-product-grid .product-info p{font-size:11px;line-height:1.45;min-height:0;margin:6px 0 10px}
+  .marketplace-product-grid .product-meta{gap:6px}
+  .marketplace-product-grid .add-button{width:38px;height:38px;min-width:38px;min-height:38px}
+  .catalogue-sidebar{border:1px solid #e3dfd2;background:#fbfaf6}
+  .packs-section{padding:48px 16px}
+  .packs-section .section-heading h2{font-size:36px}
+  .packs-section .heading-note{font-size:12px;line-height:1.7}
+  .category-pages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:22px 0 8px}
+  .category-choice{min-width:0;min-height:125px;border-radius:10px;overflow:hidden}
+  .category-choice .category-copy{padding:9px}
+  .category-choice .category-copy strong{font-size:12px}
+  .category-choice .category-copy span{font-size:9px;line-height:1.3}
+  .packs-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+  .pack-card{min-height:205px;padding:16px 13px;border-radius:11px}
+  .pack-card h3{font-size:22px;margin:12px 0 5px}
+  .pack-card p{font-size:11px;line-height:1.55;min-height:68px}
+  .pack-card .add-button{min-height:40px;padding:8px 10px;font-size:10px}
+  .feature-band{margin-top:0}
+  .feature-photo{min-height:220px}
+  .feature-copy{padding:42px 20px 48px}
+  .values{padding:42px 20px 46px}
+  .tracking-section{padding:46px 18px}
+  .contact-section{padding:55px 18px}
+  .floating-whatsapp{display:none}
+  .ask-mavuno-launcher{right:12px;bottom:12px}
+  .ask-mavuno-open{box-shadow:0 8px 24px rgba(16,42,32,.28)}
+  .site-footer{padding:28px 18px 18px}
+}
+@media(max-width:390px){
+  .hero{min-height:330px}
+  .hero-content{padding-left:18px;padding-right:18px}
+  .hero h1{font-size:34px}
+  .category-pages{grid-template-columns:1fr;gap:8px}
+  .category-choice{min-height:112px}
+  .packs-grid{grid-template-columns:1fr}
+  .pack-card{min-height:175px}
+  .pack-card p{min-height:0}
+}
