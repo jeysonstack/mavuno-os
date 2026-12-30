@@ -39,6 +39,45 @@ const FALLBACK_PRODUCTS = [
   {id:"oranges",name:"Oranges",unit:"kg",category:"Fruits",price:null}
 ];
 const cart = new Map();
+const MAVUNO_PERSONAL_KEY = "mavuno-personal-collection-v1";
+function readPersonalCollection(){try{return JSON.parse(localStorage.getItem(MAVUNO_PERSONAL_KEY)||"null")}catch{return null}}
+function savePersonalCollection(entries,orderType){
+  const packs=entries.filter(item=>item.type==="pack").map(item=>({id:String(item.product.id),name:String(item.product.name)}));
+  const products=entries.filter(item=>item.type!=="pack").map(item=>({id:String(item.product.id),name:String(item.product.name)}));
+  try{localStorage.setItem(MAVUNO_PERSONAL_KEY,JSON.stringify({packs,products,orderType,updatedAt:new Date().toISOString()}))}catch{}
+  renderPersonalCollection();
+}
+function addPersonalPack(pack){
+  if(!pack)return;
+  const key="pack:"+pack.id,current=cart.get(key);
+  cart.set(key,{product:{...pack,unit:"pack"},quantity:(current?.quantity||0)+1,type:"pack"});
+  renderCart();openCart();
+}
+function renderPersonalCollection(){
+  const section=$("personal-collection"),content=$("personal-collection-content");
+  if(!section||!content)return;
+  const history=readPersonalCollection();
+  if(!history||(!history.packs?.length&&!history.products?.length)){section.hidden=true;return}
+  const packs=window.MAVUNO_ACTIVE_PACKS||[],prior=history.packs?.[0]||null;
+  const current=prior&&packs.find(p=>String(p.id)===prior.id);
+  const levels=["Basic","Standard","Family","Signature"];
+  const priorLevel=prior?.name?.replace(/\s*pack$/i,"")||"";
+  const nextName=levels[levels.indexOf(priorLevel)+1];
+  const upgrade=nextName&&packs.find(p=>p.name.toLowerCase().replace(/\s*pack$/,"")===nextName.toLowerCase());
+  const recentProducts=(history.products||[]).map(item=>item.name).filter(Boolean);
+  const price=pack=>{const value=history.orderType==="Wholesale"?pack.wholesale_price:pack.price;return value==null||Number(value)<=0?"Price on enquiry":"KSh "+Number(value).toLocaleString("en-KE")};
+  let cards="";
+  if(prior){
+    cards+='<article class="personal-pick"><span class="personal-tag">YOUR PREVIOUS PICK</span><h3>'+safe(prior.name)+'</h3><p>Would you like to enjoy your previous choice again?</p><strong>'+(current?price(current):"Check current availability")+'</strong><button type="button" class="button button-outline" data-personal-repeat>'+(current?"Order this pack again":"View Mavuno Packs")+'</button></article>';
+    if(upgrade)cards+='<article class="personal-pick personal-upgrade"><span class="personal-tag">A LITTLE MORE TO EXPLORE</span><h3>'+safe(upgrade.name)+' Pack</h3><p>Ready to try the next pack size? Explore an upgrade from your previous choice.</p><strong>'+price(upgrade)+'</strong><button type="button" class="button button-dark" data-personal-upgrade>Explore '+safe(upgrade.name)+' →</button></article>';
+  }
+  if(recentProducts.length)cards+='<article class="personal-recent"><span class="personal-tag">RECENTLY ORDERED</span><p>'+recentProducts.slice(0,5).map(safe).join(" · ")+'</p><small>We've brought your recent picks forward in Recommended for you.</small></article>';
+  content.innerHTML=cards;section.hidden=!cards;
+  const repeat=content.querySelector("[data-personal-repeat]");
+  if(repeat)repeat.onclick=()=>current?addPersonalPack(current):(location.hash="#packs");
+  const up=content.querySelector("[data-personal-upgrade]");
+  if(up)up.onclick=()=>addPersonalPack(upgrade);
+}
 let activeProducts = [];
 let cataloguePriceType = "Retail";
 const categoryFilter = new URLSearchParams(window.location.search).get("category") || "All";
@@ -69,6 +108,11 @@ function renderProducts(products) {
   const mainGrid = $("product-grid"), fruitGrid = $("fruit-grid"), vegetableGrid = $("vegetable-grid");
   if (!mainGrid) return;
   let visibleProducts = activeProducts.filter(p => productCategoryMatches(p, marketCategory));
+  const personalHistory=readPersonalCollection();
+  if(personalHistory?.products?.length&&marketCategory==="All"&&!marketSearch&&!marketPriceRanges.length){
+    const preferred=new Set(personalHistory.products.map(item=>String(item.id)));
+    visibleProducts.sort((a,b)=>Number(preferred.has(String(b.id)))-Number(preferred.has(String(a.id))));
+  }
   if (marketSearch) visibleProducts = visibleProducts.filter(p => String(p.name || "").toLowerCase().includes(marketSearch));
   if (marketPriceRanges.length) visibleProducts = visibleProducts.filter(p => {
     const rawPrice = cataloguePriceType === "Wholesale" ? p.wholesalePrice : p.price;
@@ -174,6 +218,7 @@ $("checkout").addEventListener("click",async()=>{
     const response=await fetch(config.url+"/functions/v1/mavuno-create-order",{method:"POST",headers:{"Content-Type":"application/json","apikey":config.anonKey},body:JSON.stringify({customerName:name,customerPhone:phone,customerType:orderType,deliveryAddress:location,deliveryInstructions,deliveryLatitude:lat,deliveryLongitude:lng,requestedDeliveryDate:date,paymentMethod,items:entries.map(({product,quantity,type})=>({type:type||"product",id:String(product.id),quantity}))})});
     const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"We couldn't submit your order.");
     const submittedMessage=orderMessage+"\n\nOrder reference: "+result.orderReference+"\nStatus: Pending confirmation"+(result.roadDistanceKm!=null?"\nRoad distance: "+Number(result.roadDistanceKm).toFixed(1)+" km":"")+(result.deliveryFee!=null?"\nEstimated delivery fee: KSh "+Number(result.deliveryFee).toLocaleString("en-KE"):"\nDelivery fee: Mavuno to confirm")+"\nYour order has been recorded. Mavuno will confirm availability, pricing and delivery details.";
+    savePersonalCollection(entries,orderType);
     cart.clear();renderCart();window.MAVUNO_DELIVERY_PIN=null;window.MAVUNO_DELIVERY_ESTIMATE=null;
     const confirmation=$("order-confirmation");
     $("cart-items").hidden=true;
@@ -262,6 +307,7 @@ async function loadProducts(){
       $("order-type").onchange=()=>{cataloguePriceType=$("order-type").value;if(priceToggle)priceToggle.value=cataloguePriceType;renderProducts(activeProducts);updatePackPrices();renderCart()};
       renderProducts(products.map(p=>({id:p.id,name:p.name,unit:p.unit||"kg",category:p.category,price:p.retail_price??p.selling_price,wholesalePrice:p.wholesale_price,stockQuantity:Number(p.stock_quantity||0),imageUrl:p.image_url||null,description:p.description||""})));
       updatePackPrices();
+      renderPersonalCollection();
       document.querySelectorAll("[data-pack]").forEach(button=>button.addEventListener("click",()=>{
         const pack=packs.find(p=>p.name.toLowerCase().replace(" pack","")===button.dataset.pack.toLowerCase());
         const selectedPack=pack||{id:"enquiry-"+slug(button.dataset.pack),name:button.dataset.pack+" Pack",unit:"pack",price:null,wholesale_price:null};
