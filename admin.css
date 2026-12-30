@@ -296,3 +296,9 @@ html,body{background:var(--cream);color:var(--dark);font-family:Inter,Arial,sans
 @media(max-width:900px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-middle{grid-template-columns:1fr 1fr}.produce-promo{grid-column:1/-1}}
 @media(max-width:700px){.dashboard-middle{grid-template-columns:minmax(0,1fr)}.produce-promo{grid-column:auto;min-height:180px}.produce-promo:after{width:48%}.inventory-health-content{gap:12px}.health-donut{width:115px;height:115px;flex-basis:115px}.health-donut:before{inset:14px}.health-donut-inner strong{font-size:23px}.overview-recent .panel-head{align-items:center}.overview-recent table{min-width:850px}}
 @media(max-width:390px){.dashboard-stat{gap:7px;padding:10px}.metric-icon{width:36px;height:36px;flex-basis:36px}.dashboard-stat strong{font-size:21px}.dashboard-stat>div>span{font-size:10px}.inventory-health-content{align-items:flex-start;flex-direction:column}.health-donut{align-self:center}}
+
+
+.brand:before{content:"✦";display:block;color:var(--gold);font-size:30px;line-height:1;margin:0 0 5px}
+.brand{font-size:23px;letter-spacing:1.2px}
+.brand span{font-size:10px;letter-spacing:3px}
+.brand small{font-size:11px}
