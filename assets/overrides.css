@@ -294,3 +294,11 @@
  .marketplace-product-grid .product-card .product-meta{margin-top:2px;margin-bottom:2px}
  .marketplace-product-grid .product-card button{width:32px;height:32px;min-height:0}
 }
+
+
+/* Always-accessible basket shortcut in the mobile bottom navigation */
+@media(max-width:650px){
+ .mobile-bottom-nav .mobile-basket-link{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;border:0;background:transparent;color:#687267;font:600 9px inherit;cursor:pointer;padding:0;}
+ .mobile-bottom-nav .mobile-basket-link>span{font-size:19px;line-height:1.2}
+ .mobile-bottom-nav .mobile-basket-link b{position:absolute;top:-2px;right:calc(50% - 23px);min-width:16px;height:16px;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:#c8a96a;color:#102a20;font-size:9px;line-height:1}
+}
