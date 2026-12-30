@@ -8,6 +8,7 @@ on:
       - "script.js"
       - "ask-mavuno-responses.js"
       - "payments-performance.js"
+      - "settings.js"
       - ".github/workflows/validate.yml"
   workflow_dispatch:
 
@@ -23,7 +24,7 @@ jobs:
         with:
           script: |
             const fs = require('fs');
-            for (const path of ['admin.js', 'script.js', 'ask-mavuno-responses.js', 'payments-performance.js']) {
+            for (const path of ['admin.js', 'script.js', 'ask-mavuno-responses.js', 'payments-performance.js', 'settings.js']) {
               const response = await github.rest.repos.getContent({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -38,3 +39,4 @@ jobs:
           node --check script.js
           node --check ask-mavuno-responses.js
           node --check payments-performance.js
+          node --check settings.js
