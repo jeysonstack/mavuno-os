@@ -71,7 +71,7 @@ function renderPersonalCollection(){
     cards+='<article class="personal-pick"><span class="personal-tag">YOUR PREVIOUS PICK</span><h3>'+safe(prior.name)+'</h3><p>Would you like to enjoy your previous choice again?</p><strong>'+(current?price(current):"Check current availability")+'</strong><button type="button" class="button button-outline" data-personal-repeat>'+(current?"Order this pack again":"View Mavuno Packs")+'</button></article>';
     if(upgrade)cards+='<article class="personal-pick personal-upgrade"><span class="personal-tag">A LITTLE MORE TO EXPLORE</span><h3>'+safe(upgrade.name)+' Pack</h3><p>Ready to try the next pack size? Explore an upgrade from your previous choice.</p><strong>'+price(upgrade)+'</strong><button type="button" class="button button-dark" data-personal-upgrade>Explore '+safe(upgrade.name)+' →</button></article>';
   }
-  if(recentProducts.length)cards+='<article class="personal-recent"><span class="personal-tag">RECENTLY ORDERED</span><p>'+recentProducts.slice(0,5).map(safe).join(" · ")+'</p><small>We've brought your recent picks forward in Recommended for you.</small></article>';
+  if(recentProducts.length)cards+='<article class="personal-recent"><span class="personal-tag">RECENTLY ORDERED</span><p>'+recentProducts.slice(0,5).map(safe).join(" · ")+'</p><small>We have brought your recent picks forward in Recommended for you.</small></article>';
   content.innerHTML=cards;section.hidden=!cards;
   const repeat=content.querySelector("[data-personal-repeat]");
   if(repeat)repeat.onclick=()=>current?addPersonalPack(current):(location.hash="#packs");
