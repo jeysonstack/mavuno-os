@@ -9,7 +9,7 @@
 <link rel="preload" as="image" href="assets/badge.webp" type="image/webp">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Mavuno Highlands","description":"Fresh fruits and vegetables from Kenya's highlands, for homes and businesses.","url":"https://jeysonstack.github.io/mavuno-os/","image":"https://jeysonstack.github.io/mavuno-os/assets/badge.png","telephone":"+254181992382","address":{"@type":"PostalAddress","addressLocality":"Gitaru, Kiambu","addressCountry":"KE"},"areaServed":"Kenya"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=mavuno-assistant-delivery-20261230"><link rel="stylesheet" href="assets/overrides.css?v=mobile-storefront-20261230">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=mavuno-app-home-20261230"><link rel="stylesheet" href="assets/overrides.css?v=mavuno-app-home-20261230">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -22,11 +22,15 @@
 <button class="cart-trigger" id="cart-open" aria-label="Open shopping basket"><span class="cart-symbol" aria-hidden="true">🛒</span><b id="cart-count" aria-live="polite">0</b></button>
 </header>
 <nav class="mobile-quick-nav" aria-label="Quick shopping links"><a href="#produce">Shop produce</a><a href="#packs">Mavuno Packs</a><a href="#track-order">Track order</a></nav>
+<section class="home-welcome" aria-label="Welcome to Mavuno"><div><p class="welcome-greeting">Welcome to Mavuno Highlands</p><p class="welcome-location">⌖ Delivering from Gitaru, Kiambu</p></div><a href="#track-order" aria-label="Track an order">Track order →</a></section>
+<nav class="home-category-rail" aria-label="Shop by category"><a class="home-category active" href="#produce" data-home-category="All"><span>✿</span>For you</a><a class="home-category" href="#produce" data-home-category="Fruits"><span>◉</span>Fruits</a><a class="home-category" href="#produce" data-home-category="Vegetables"><span>♧</span>Vegetables</a><a class="home-category" href="#produce" data-home-category="Herbs"><span>❋</span>Herbs</a><a class="home-category" href="#packs"><span>▣</span>Mavuno Packs</a><a class="home-category" href="#contact"><span>♡</span>Enquiries</a></nav>
 <main id="main">
 <section class="hero" id="home"><div class="hero-image" role="img" aria-label="Fresh vegetables harvested from a farm"></div><div class="hero-shade"></div>
 <div class="hero-content"><p class="eyebrow light">THE HARVEST, HANDLED WITH CARE</p><h1>Good food begins<br>with <em>good choices.</em></h1><p class="hero-copy">Fresh produce, thoughtfully sourced from Kenya's highlands and brought closer to the people who value it.</p>
 <div class="hero-actions"><a class="button button-gold" href="#produce">Explore our produce <span>↗</span></a><a class="text-link light-link" href="#story">Discover Mavuno <span>→</span></a></div></div>
 <div class="hero-note"><span class="note-line"></span><span>FROM THE HIGHLANDS<br>TO YOUR TABLE</span></div></section>
+<section class="home-actions" aria-label="Shopping shortcuts"><a href="#track-order"><span>↗</span><strong>Track order</strong><small>Follow your delivery</small></a><a href="#produce"><span>↻</span><strong>Shop again</strong><small>Find your favourites</small></a><button type="button" id="home-ask-mavuno"><span>✳</span><strong>Ask Mavuno</strong><small>Get product help</small></button></section><a class="freshness-strip" href="#promise"><span>✦</span><strong>The Mavuno Freshness Promise</strong><small>Quality you can trust</small><b>→</b></a>
+
 <section class="intro section-pad" id="story"><div class="section-kicker">01 / WHO WE ARE</div><div class="intro-main"><p class="eyebrow">A BETTER WAY TO SOURCE FRESH</p><h2>Rooted in the land.<br><em>Driven by quality.</em></h2></div>
 <div class="intro-aside"><p>Mavuno Highlands connects quality produce with households, retailers and food businesses. We believe the journey from farm to customer should feel dependable, considered and straightforward.</p><a class="text-link dark-link" href="#contact">Get to know us <span>→</span></a></div></section>
 <section class="produce-section marketplace-section" id="produce">
@@ -64,6 +68,8 @@
 <div class="product-grid marketplace-product-grid" id="product-grid"><div class="loading-card">Bringing the harvest together…</div></div>
 <div class="catalogue-section-heading fruit-section-heading"><h2>Fruits</h2><a href="#produce" data-show-all="fruits">See all ›</a></div>
 <div class="product-grid marketplace-product-grid fruit-product-grid" id="fruit-grid"><div class="loading-card">Loading fruits…</div></div>
+<div class="catalogue-section-heading vegetable-section-heading"><h2>Vegetables</h2><a href="#produce" data-show-all="vegetables">See all ›</a></div>
+<div class="product-grid marketplace-product-grid vegetable-product-grid" id="vegetable-grid"><div class="loading-card">Loading vegetables…</div></div>
 </div>
 </section>
 <section class="packs-section section-pad" id="packs"><div class="section-heading"><div><div class="section-kicker">02 / MAVUNO PACKS</div><p class="eyebrow">A FRESH SELECTION, YOUR WAY</p><h2>Choose your<br><em>produce pack.</em></h2></div><p class="heading-note">Choose Basic, Standard, Family or Signature. Pack contents and final pricing are confirmed with our team before payment.</p></div>
