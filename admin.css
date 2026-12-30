@@ -456,3 +456,32 @@ html,body{background:var(--cream);color:var(--dark);font-family:Inter,Arial,sans
 @media(prefers-reduced-motion:reduce){
   .sidebar nav,.mobile-nav-backdrop{transition:none}
 }
+
+
+/* Mavuno analytics: responsive charts in the existing forest-green and cream theme. */
+.analytics-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 0 18px}
+.analytics-intro h2{margin:3px 0 5px;color:var(--green);font-size:clamp(22px,2.5vw,30px)}
+.analytics-intro p{margin:0}
+.analytics-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.analytics-kpis .stat{margin:0;min-width:0}
+.analytics-kpis .stat strong{font-size:clamp(20px,2.2vw,28px);overflow-wrap:anywhere}
+.analytics-kpis .stat small{display:block;margin-top:7px;color:var(--muted);font-size:10px;line-height:1.4}
+.analytics-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:15px}
+.analytics-panel{min-width:0;margin:0;padding:18px}
+.analytics-panel .panel-head{align-items:center}
+.analytics-panel h2{font-size:18px;margin:3px 0}
+.analytics-panel .eyebrow{margin:0;font-size:9px;letter-spacing:1.2px}
+.analytics-chart{min-height:240px}
+.chart-total{display:flex;align-items:baseline;gap:10px;margin:9px 0 2px;font:700 27px Georgia,serif;color:var(--green)}
+.chart-total span{font:400 11px Inter,Arial,sans-serif;color:var(--muted)}
+.analytics-chart svg{display:block;width:100%;height:205px;overflow:visible}
+.analytics-bars{display:grid;gap:14px;padding:13px 0 3px}
+.analytics-bar-row{display:grid;gap:7px}
+.analytics-bar-row>div{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px}
+.analytics-bar-row>div span{color:#34473a;min-width:0;overflow-wrap:anywhere}
+.analytics-bar-row>div strong{color:var(--green);white-space:nowrap;font-size:11px}
+.analytics-bar-row i{display:block;height:8px;background:#eeeae0;border-radius:10px;overflow:hidden}
+.analytics-bar-row i b{display:block;height:100%;background:linear-gradient(90deg,#174b33,#c8a96a);border-radius:10px}
+#analytics-period{max-width:145px}
+@media(max-width:1000px){.analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.analytics-intro{align-items:flex-start;flex-direction:column}.analytics-kpis{gap:9px}.analytics-kpis .stat{padding:13px}.analytics-kpis .stat span{font-size:11px}.analytics-kpis .stat small{font-size:9px}.analytics-panel{padding:14px}.chart-total{font-size:23px}.analytics-chart svg{height:185px}}
