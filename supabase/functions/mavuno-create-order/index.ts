@@ -57,6 +57,22 @@ Deno.serve(async (req) => {
     const { data: org, error: orgError } = await supabase.from("mh_organizations").select("id").eq("name", "Mavuno Highlands").limit(1).single();
     if (orgError || !org) return reply({ error: "Mavuno ordering is temporarily unavailable." }, 503);
 
+    const productIds = [...new Set(items.filter((item: any) => item?.type === "product" && validUuid(item.id)).map((item: any) => item.id))];
+    const packIds = [...new Set(items.filter((item: any) => item?.type === "pack" && validUuid(item.id)).map((item: any) => item.id))];
+
+    // Fetch all selected catalogue records in parallel instead of one request per basket item.
+    const [productResult, packResult] = await Promise.all([
+      productIds.length
+        ? supabase.from("mh_products").select("id,name,unit,retail_price,wholesale_price,wholesale_min_quantity,selling_price,is_active").eq("organization_id", org.id).eq("is_active", true).in("id", productIds)
+        : Promise.resolve({ data: [], error: null }),
+      packIds.length
+        ? supabase.from("mh_packs").select("id,name,price,wholesale_price,wholesale_min_quantity,is_active").eq("organization_id", org.id).eq("is_active", true).in("id", packIds)
+        : Promise.resolve({ data: [], error: null })
+    ]);
+    if (productResult.error || packResult.error) return reply({ error: "We couldn't verify your basket right now. Please try again shortly." }, 503);
+
+    const productsById = new Map((productResult.data || []).map((product: any) => [product.id, product]));
+    const packsById = new Map((packResult.data || []).map((pack: any) => [pack.id, pack]));
     const orderItems: Record<string, unknown>[] = [];
     let subtotal = 0;
     let allPriced = true;
@@ -66,10 +82,8 @@ Deno.serve(async (req) => {
       if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 10000) return reply({ error: "One of the item quantities is invalid." }, 400);
 
       if (raw?.type === "product" && validUuid(raw.id)) {
-        const { data: product, error } = await supabase.from("mh_products")
-          .select("id,name,unit,retail_price,wholesale_price,wholesale_min_quantity,selling_price,is_active")
-          .eq("id", raw.id).eq("organization_id", org.id).eq("is_active", true).single();
-        if (error || !product) return reply({ error: "One of the selected products is no longer available. Refresh the catalogue and try again." }, 400);
+        const product = productsById.get(raw.id) as any;
+        if (!product) return reply({ error: "One of the selected products is no longer available. Refresh the catalogue and try again." }, 400);
         if (customerType === "Wholesale" && quantity < Number(product.wholesale_min_quantity || 10)) {
           return reply({ error: product.name + " has a wholesale minimum of " + Number(product.wholesale_min_quantity || 10) + " " + product.unit + "." }, 400);
         }
@@ -79,10 +93,8 @@ Deno.serve(async (req) => {
         if (lineTotal === null) allPriced = false; else subtotal += lineTotal;
         orderItems.push({ organization_id: org.id, product_id: product.id, pack_id: null, item_name: product.name, unit: product.unit || "unit", quantity, unit_price: price, line_total: lineTotal });
       } else if (raw?.type === "pack" && validUuid(raw.id)) {
-        const { data: pack, error } = await supabase.from("mh_packs")
-          .select("id,name,price,wholesale_price,wholesale_min_quantity,is_active")
-          .eq("id", raw.id).eq("organization_id", org.id).eq("is_active", true).single();
-        if (error || !pack) return reply({ error: "One of the selected packs is no longer available. Refresh the catalogue and try again." }, 400);
+        const pack = packsById.get(raw.id) as any;
+        if (!pack) return reply({ error: "One of the selected packs is no longer available. Refresh the catalogue and try again." }, 400);
         if (customerType === "Wholesale" && quantity < Number(pack.wholesale_min_quantity || 5)) {
           return reply({ error: pack.name + " has a wholesale minimum of " + Number(pack.wholesale_min_quantity || 5) + " packs." }, 400);
         }
