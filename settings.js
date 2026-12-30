@@ -38,9 +38,11 @@
     lockForms();
   }
   async function load(){
-    const version=++loadVersion;
     if(loading)return;
-    loading=true;lockForms();status("Loading your workspace settings…");
+    const version=++loadVersion;
+    loading=true;
+    const refreshButton=$("settings-refresh");if(refreshButton)refreshButton.disabled=true;
+    lockForms();status("Loading your workspace settings…");
     try{
       if(!db)throw new Error("The Supabase client did not load. Refresh the page and try again.");
       const {data:sessionData,error:sessionError}=await db.auth.getSession();
@@ -65,7 +67,7 @@
     }catch(err){
       if(version===loadVersion)status("Could not load settings: "+(err?.message||"Unknown error"),true);
     }finally{
-      if(version===loadVersion){loading=false;lockForms()}
+      if(version===loadVersion){loading=false;lockForms();const refreshButton=$("settings-refresh");if(refreshButton)refreshButton.disabled=false}
     }
   }
   async function saveSettings(section,values){
