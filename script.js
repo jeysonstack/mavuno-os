@@ -333,7 +333,7 @@ loadProducts();
   const money=value=>value==null||!Number.isFinite(Number(value))||Number(value)<=0?"Price on enquiry":"KSh "+Number(value).toLocaleString("en-KE");
   const reply=question=>{
     const q=question.toLowerCase();
-    if(/\b(hello|hi|hey|habari|good morning|good afternoon)\b/.test(q))return "Hello! Welcome to Mavuno Highlands. Ask me about our fresh produce, prices, packs, delivery or orders.";
+    if(/\b(hello|hi|hey|habari|good morning|good afternoon)\b/.test(q))return "Hi there! 👋 Welcome to Mavuno Highlands. What can I help you find today? I can help with fresh produce, prices, packs, delivery and orders.";
     if(/\b(product|produce|fruit|vegetable|stock|available|have)\b/.test(q)){
       const list=activeProducts.filter(p=>p&&p.name).slice(0,18);
       if(!list.length)return "Our live product catalogue is not available right now. Please try the shop again shortly or contact our team on WhatsApp.";
@@ -347,13 +347,13 @@ loadProducts();
       if(matches.length)return matches.map(p=>p.name+": retail "+money(p.price)+", wholesale "+money(p.wholesalePrice)+".").join(" ");
       return "Prices depend on the product and whether you're ordering retail or wholesale. Choose your order type in the basket to view the relevant catalogue prices.";
     }
-    if(/\b(delivery|deliver|fee|charge|distance|kilomet)\b/.test(q))return "Delivery is free within 6 km by road from our Gitaru dispatch base. Beyond 6 km, it is KSh 30 for each additional road kilometre. Share your address or map pin at checkout; our team confirms the road distance and final fee before dispatch.";
+    if(/\b(delivery|deliver|fee|charge|distance|kilomet)\b/.test(q))return "Happy to help with delivery! It’s free within 6 km by road from our Gitaru dispatch base. Beyond that, it’s KSh 30 for each additional road kilometre. Add your address or map pin at checkout, and our team will confirm the route and final fee before dispatch.";
     if(/\b(pack|basic|standard|family|signature)\b/.test(q)){const packs=window.MAVUNO_ACTIVE_PACKS||[];if(packs.length){const choices=packs.map(p=>{const price=cataloguePriceType==="Wholesale"?p.wholesale_price:p.price;return p.name+" ("+money(price)+")"});return "Our current Mavuno Packs are: "+choices.join(", ")+". Add one from the Mavuno Packs section. The team confirms contents and availability before dispatch."}return "Mavuno offers Basic, Standard, Family and Signature packs. Add one from the Mavuno Packs section; contents, availability and final price are confirmed by the team."}
-    if(/\b(track|tracking|order status|my order|delivery status)\b/.test(q))return "You can track an order in the Order Updates section. Enter the order reference and the phone number used at checkout. This keeps your order details private.";
-    if(/\b(pay|payment|mpesa|m-pesa|cash)\b/.test(q))return "The current checkout option is pay after delivery. M-Pesa online payment is not enabled yet.";
+    if(/\b(track|tracking|order status|my order|delivery status)\b/.test(q))return "Of course! Head to the Order Updates section and enter your order reference plus the phone number you used at checkout. That way, your order details stay private.";
+    if(/\b(pay|payment|mpesa|m-pesa|cash)\b/.test(q))return "You can currently pay after your order is delivered. M-Pesa online payment isn’t available just yet.";
     if(/\b(contact|human|person|staff|whatsapp|help)\b/.test(q))return "You can reach the Mavuno team on WhatsApp using the contact link below, or call +254 181 992 382.";
     if(/\b(where|location|based|address)\b/.test(q))return "Mavuno Highlands dispatches from Gitaru, Kiambu. Enter your delivery address or share a map pin at checkout so the team can confirm the delivery route.";
-    return "I can help with Mavuno products and prices, retail or wholesale orders, the four Mavuno Packs, delivery fees, payment options and order tracking. For anything else, please contact the Mavuno team on WhatsApp.";
+    return "I’m happy to help! You can ask me about our fresh produce, prices, retail or wholesale orders, Mavuno Packs, delivery, payment or order tracking. If it’s something I can’t answer, our team is just a WhatsApp message away.";
   };
   const show=()=>{panel.hidden=false;panel.setAttribute("aria-hidden","false");panel.classList.add("open");document.body.classList.add("ask-mavuno-opened");input.focus()};
   const hide=()=>{panel.classList.remove("open");panel.setAttribute("aria-hidden","true");panel.hidden=true;document.body.classList.remove("ask-mavuno-opened");open.focus()};
