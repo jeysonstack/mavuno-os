@@ -54,13 +54,14 @@ const recentRows=[
 const uniqueCustomers=new Set([...data.orders,...data.webOrders].map(o=>String(o.customer_name||"").trim().toLowerCase()).filter(Boolean));
 $("overview-customers").textContent=uniqueCustomers.size.toLocaleString("en-KE");
 $("overview-lowstock").textContent=lowStock.length.toLocaleString("en-KE");
-const healthy=data.products.filter(p=>Number(p.stock_quantity)>Number(p.reorder_level||0)).length;
+const healthy=data.products.filter(p=>Number(p.stock_quantity)>=Number(p.reorder_level||0)&&Number(p.stock_quantity)>0).length;
 const emptyStock=data.products.filter(p=>Number(p.stock_quantity)<=0).length;
+const lowOnly=data.products.filter(p=>Number(p.stock_quantity)>0&&Number(p.stock_quantity)<Number(p.reorder_level||0)).length;
 const low=lowStock.length;
 const total=data.products.length;
 const healthyPct=total?Math.round(healthy/total*100):100;
-const lowPct=total?Math.round(low/total*100):0;
-const outPct=total?Math.round(emptyStock/total*100):0;
+const lowPct=total?Math.round(lowOnly/total*100):0;
+const outPct=total?Math.max(0,100-healthyPct-lowPct):0;
 $("inventory-health-content").innerHTML='<div class="health-donut" style="background:conic-gradient(#16834a 0 '+healthyPct+'%,#e7ad24 '+healthyPct+'% '+(healthyPct+lowPct)+'%,#d83d32 '+(healthyPct+lowPct)+'% 100%)"><div class="health-donut-inner"><strong>'+healthyPct+'%</strong><span>At target</span></div></div><div class="health-legend"><div class="health-legend-row"><i class="health-dot" style="background:#16834a"></i><span>At target</span><strong>'+healthy+'</strong></div><div class="health-legend-row"><i class="health-dot" style="background:#e7ad24"></i><span>Low stock</span><strong>'+low+'</strong></div><div class="health-legend-row"><i class="health-dot" style="background:#d83d32"></i><span>Out of stock</span><strong>'+emptyStock+'</strong></div></div>';
 const fmtDate=value=>{if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleDateString("en-KE",{day:"numeric",month:"short",year:"numeric"})};
 $("recent-orders").innerHTML=recentRows.length?table(["Order #","Customer","Date","Amount","Delivery","Status"],recentRows.slice(0,8).map(o=>'<tr><td><strong>'+esc(o.ref)+'</strong></td><td>'+esc(o.customer)+'</td><td>'+esc(fmtDate(o.date))+'</td><td>'+(o.amount==null?"To confirm":money(o.amount))+'</td><td>'+esc(o.delivery)+'</td><td><span class="status">'+esc(o.status)+'</span></td></tr>')):'<div class="empty">Customer orders will appear here.</div>'}
