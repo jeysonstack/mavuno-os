@@ -64,6 +64,8 @@ function productCategoryMatches(product, category) {
 }
 function renderProducts(products) {
   activeProducts = products || [];
+  window.MAVUNO_ACTIVE_PRODUCTS = activeProducts;
+  window.MAVUNO_PRICE_TYPE = cataloguePriceType;
   const mainGrid = $("product-grid"), fruitGrid = $("fruit-grid"), vegetableGrid = $("vegetable-grid");
   if (!mainGrid) return;
   let visibleProducts = activeProducts.filter(p => productCategoryMatches(p, marketCategory));
