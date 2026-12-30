@@ -10,6 +10,8 @@
     ? "price on enquiry" : "KSh " + Number(value).toLocaleString("en-KE");
   const packs = () => Array.isArray(window.MAVUNO_ACTIVE_PACKS) ? window.MAVUNO_ACTIVE_PACKS : [];
   const products = () => Array.isArray(window.MAVUNO_ACTIVE_PRODUCTS) ? window.MAVUNO_ACTIVE_PRODUCTS : [];
+  let lastPack = null;
+  let lastProduct = null;
   const packPrice = p => window.MAVUNO_PRICE_TYPE === "Wholesale" ? p.wholesale_price : p.price;
   const productPrice = p => window.MAVUNO_PRICE_TYPE === "Wholesale" ? p.wholesalePrice : p.price;
   const matchPack = q => packs().find(p => {
@@ -36,6 +38,7 @@
       return "You're very welcome! Thank you for choosing Mavuno Highlands. 🌿";
     if (/\b(pack|packs|bundle|family pack|basic|standard|signature)\b/.test(q)) {
       const named = matchPack(q);
+      if (named) lastPack = named;
       if (named) return named.name + " is currently listed at " + money(packPrice(named)) +
         (named.wholesale_min_quantity ? ". Wholesale minimum: " + named.wholesale_min_quantity + " packs." : ".") +
         " I don't have verified item-by-item contents here, so our team can confirm what's included and current availability.";
@@ -66,12 +69,19 @@
     if (/\b(discount|offer|promotion|promo|sale)\b/.test(q))
       return "Any current discounts or special offers need to be confirmed by the Mavuno team. I don't want to promise an offer that may have ended.";
     const product = matchProduct(q);
+    if (product) lastProduct = product;
     if (product) {
       const stock = Number(product.stockQuantity);
       const availability = stock > 0 ? "The catalogue currently lists " + stock.toLocaleString("en-KE") + " " + (product.unit || "units") + "." : "The catalogue doesn't currently show available stock; the team can confirm availability.";
       return product.name + " is listed at " + money(productPrice(product)) + ". " + availability +
         " " + (window.MAVUNO_PRICE_TYPE === "Wholesale" ? "That's the wholesale price view." : "That's the retail price view.");
     }
+    if (/(how much|price|cost|wholesale|retail)/.test(q) && !matchProduct(q) && !matchPack(q)) {
+      if (lastPack) return lastPack.name + " is listed at " + money(packPrice(lastPack)) + " for the " + String(window.MAVUNO_PRICE_TYPE || "Retail").toLowerCase() + " price view.";
+      if (lastProduct) return lastProduct.name + " is listed at " + money(productPrice(lastProduct)) + " for the " + String(window.MAVUNO_PRICE_TYPE || "Retail").toLowerCase() + " price view.";
+    }
+    if (/(contents|inside|include|contain)/.test(q) && lastPack)
+      return "I can help with " + lastPack.name + ", but I do not have verified item-by-item contents for it. The Mavuno team can confirm the exact contents before you order.";
     if (/\b(price|cost|how much|available|in stock|do you have|sell)\b/.test(q))
       return "I can check products listed in our live catalogue. Which product are you asking about? You can also browse the Shop page for the current selection.";
     if (/\b(order|buy|purchase|checkout|basket|cart)\b/.test(q))
