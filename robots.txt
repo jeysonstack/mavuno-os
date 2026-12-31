@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jeysonstack.github.io/mavuno-os/sitemap.xml
