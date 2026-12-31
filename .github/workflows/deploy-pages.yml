@@ -13,6 +13,8 @@ on:
       - "admin.css"
       - "supabase-config.js"
       - "manifest.webmanifest"
+      - "sitemap.xml"
+      - "robots.txt"
       - "assets/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
@@ -47,6 +49,8 @@ jobs:
             "admin.css"
             "supabase-config.js"
             "manifest.webmanifest"
+            "sitemap.xml"
+            "robots.txt"
             "assets/badge.png"
             "assets/badge.webp"
             "assets/favicon-32.png"
