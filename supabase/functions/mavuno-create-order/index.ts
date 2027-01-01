@@ -108,6 +108,25 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Retail promotion: every two Signature Packs earn one complimentary surprise pack.
+    // Mavuno chooses the surprise contents during fulfilment; no customer-selected SKU is trusted.
+    const signatureQuantity = customerType === "Retail"
+      ? orderItems.filter(item => item.pack_id && String(item.item_name).trim().toLowerCase() === "signature pack").reduce((sum, item) => sum + Number(item.quantity || 0), 0)
+      : 0;
+    const surprisePackQuantity = Math.floor(signatureQuantity / 2);
+    if (surprisePackQuantity > 0) {
+      const { data: surprisePack, error: surprisePackError } = await supabase
+        .from("mh_packs")
+        .select("id")
+        .eq("organization_id", org.id)
+        .eq("slug", "mavuno-surprise-pack")
+        .eq("is_active", false)
+        .limit(1)
+        .maybeSingle();
+      if (surprisePackError || !surprisePack) return reply({ error: "The Signature Pack promotion is temporarily unavailable. Please contact Mavuno before submitting your order." }, 503);
+      orderItems.push({ organization_id: org.id, product_id: null, pack_id: surprisePack.id, item_name: "Mavuno Surprise Pack (FREE)", unit: "pack", quantity: surprisePackQuantity, unit_price: 0, line_total: 0 });
+    }
+
     const orderReference = "MH-" + new Date().toISOString().slice(0,10).replaceAll("-","") + "-" + crypto.randomUUID().slice(0,6).toUpperCase();
     const { data: order, error: orderError } = await supabase.from("mh_web_orders").insert({
       organization_id: org.id,
@@ -124,7 +143,7 @@ Deno.serve(async (req) => {
       delivery_latitude: deliveryLatitude,
       delivery_longitude: deliveryLongitude,
       requested_delivery_date: requestedDate || null,
-      notes: notes || null,
+      notes: [notes, surprisePackQuantity ? "Promotion: Buy 2 Signature Packs, Get 1 Surprise Pack Free (" + surprisePackQuantity + " complimentary pack(s); contents selected by Mavuno at fulfilment)." : ""].filter(Boolean).join("\n") || null,
       subtotal: allPriced ? Math.round(subtotal * 100) / 100 : null,
       delivery_fee: null,
       total_amount: null

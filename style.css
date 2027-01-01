@@ -500,3 +500,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .cart-item-info{min-width:0}
 .cart-item-info strong{line-height:1.35}
 @media(max-width:650px){.cart-row{grid-template-columns:56px minmax(0,1fr) auto;gap:8px}.cart-item-image{width:56px;height:56px}.cart-row .remove-item{grid-column:2/-1;grid-row:auto}}
+
+
+/* Signature Pack surprise promotion */
+.signature-offer{display:grid;gap:.45rem;margin:1.5rem 0 2rem;padding:1.4rem 1.5rem;border:1px solid rgba(200,169,106,.65);background:linear-gradient(110deg,rgba(200,169,106,.13),rgba(245,242,233,.65));border-radius:16px;color:var(--forest)}
+.signature-offer-kicker{font-size:.68rem;letter-spacing:.16em;font-weight:700;color:var(--forest-2)}
+.signature-offer strong{font-size:clamp(1.05rem,2vw,1.5rem);letter-spacing:.04em}
+.signature-offer b{font-size:clamp(1.2rem,2.5vw,1.9rem);color:var(--forest-2)}
+.signature-offer p{margin:.2rem 0 0;max-width:52rem;line-height:1.55;color:var(--ink)}
+.cart-promotion{margin:.75rem 0;padding:.85rem 1rem;border:1px solid rgba(200,169,106,.55);border-radius:12px;background:rgba(200,169,106,.1);font-size:.9rem;line-height:1.45}
+.cart-promotion strong{display:block;color:var(--forest);margin-bottom:.2rem}

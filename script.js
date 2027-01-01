@@ -174,6 +174,8 @@ function renderCart() {
   const count = entries.reduce((sum,item)=>sum+item.quantity,0);
   const orderType = $("order-type").value;
   const priced = entries.map(item=>({...item,unitPrice:cartItemPrice(item.product,item.type,orderType)}));
+  const signatureQuantity = orderType==="Retail" ? entries.filter(item=>item.type==="pack" && String(item.product.name||"").trim().toLowerCase()==="signature pack").reduce((sum,item)=>sum+item.quantity,0) : 0;
+  const surprisePackQuantity = Math.floor(signatureQuantity/2);
   const total = priced.reduce((sum,item)=>sum+(item.unitPrice||0)*item.quantity,0);
   const allPriced = priced.every(item=>item.unitPrice!=null);
   $("cart-count").textContent=count;
@@ -187,7 +189,7 @@ function renderCart() {
       <div class="cart-item-info"><strong>${safe(product.name)}</strong><small>${type==="pack"?"Mavuno Pack":"Produce"} · ${safe(product.unit||"unit")}</small><small class="cart-line-price">${unitPrice==null?"Price to be confirmed":"KSh "+unitPrice.toLocaleString("en-KE")+" each · KSh "+(unitPrice*quantity).toLocaleString("en-KE")}</small></div>
       <div class="quantity-controls"><button data-minus="${safe(product.id)}" data-type="${type||"product"}" aria-label="Remove one ${safe(product.name)}">−</button><span>${quantity}</span><button data-plus="${safe(product.id)}" data-type="${type||"product"}" aria-label="Add one ${safe(product.name)}">+</button></div>
       <button class="remove-item" data-remove="${safe(product.id)}" data-type="${type||"product"}" aria-label="Remove ${safe(product.name)}">Remove</button>
-    </div>`).join("") : '<div class="cart-empty"><p>Your basket is empty.</p><p>Add fruit, vegetables or a Mavuno Pack to get started.</p></div>';
+    </div>`).join("") + (surprisePackQuantity ? '<div class="cart-promotion"><strong>'+surprisePackQuantity+' Surprise Pack'+(surprisePackQuantity===1?'':'s')+' free</strong>Buy 2 Signature Packs, get 1 Surprise Pack free. Mavuno will choose the surprise from available produce.</div>' : "") : '<div class="cart-empty"><p>Your basket is empty.</p><p>Add fruit, vegetables or a Mavuno Pack to get started.</p></div>';
   $("cart-items").querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>changeQty((b.dataset.type==="pack"?"pack:":"")+b.dataset.minus,-1));
   $("cart-items").querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>changeQty((b.dataset.type==="pack"?"pack:":"")+b.dataset.plus,1));
   $("cart-items").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{cart.delete((b.dataset.type==="pack"?"pack:":"")+b.dataset.remove);renderCart()});
@@ -197,7 +199,7 @@ function renderCart() {
   const totalEl=$("basket-value");
   if(totalEl) totalEl.textContent=allPriced?"KSh "+total.toLocaleString("en-KE"):"Price confirmed before dispatch";
   const subtotal=$("basket-subtotal");
-  if(subtotal) subtotal.textContent=allPriced?"KSh "+total.toLocaleString("en-KE"):"Pending price confirmation";
+  if(subtotal) subtotal.textContent=(allPriced?"KSh "+total.toLocaleString("en-KE"):"Pending price confirmation")+(surprisePackQuantity?" · "+surprisePackQuantity+" free surprise pack"+(surprisePackQuantity===1?"":"s"):"");
 }
 function changeQty(id,delta){const item=cart.get(id);if(!item)return;item.quantity+=delta;if(item.quantity<1)cart.delete(id);renderCart()}
 let cartReturnFocus=null;
@@ -228,7 +230,9 @@ $("checkout").addEventListener("click",async()=>{
   const formError=$("checkout-error");
   if(!name||!phone||!location){if(formError){formError.textContent="Please enter your name, phone number and delivery location.";formError.hidden=false}const missing=!name?$("customer-name"):!phone?$("customer-phone"):$("customer-location");if(missing)missing.focus();return}
   if(formError)formError.hidden=true;
-  const itemLines=pricedEntries.map(item=>"- "+item.product.name+" × "+item.quantity+(item.unitPrice==null?" (price to confirm)":" — KSh "+(item.unitPrice*item.quantity).toLocaleString("en-KE"))).join("\n");
+  const signatureQuantity = orderType==="Retail" ? pricedEntries.filter(item=>item.type==="pack" && String(item.product.name||"").trim().toLowerCase()==="signature pack").reduce((sum,item)=>sum+item.quantity,0) : 0;
+  const surprisePackQuantity = Math.floor(signatureQuantity/2);
+  const itemLines=pricedEntries.map(item=>"- "+item.product.name+" × "+item.quantity+(item.unitPrice==null?" (price to confirm)":" — KSh "+(item.unitPrice*item.quantity).toLocaleString("en-KE"))).concat(surprisePackQuantity?["- Mavuno Surprise Pack × "+surprisePackQuantity+" (FREE — selected by Mavuno)"]:[]).join("\n");
   const total=pricedEntries.every(item=>item.unitPrice!=null)?pricedEntries.reduce((sum,item)=>sum+item.unitPrice*item.quantity,0):null;
   const orderMessage=["Hello Mavuno Highlands, I'd like to place this order:","", "Order type: "+orderType,itemLines,"","Subtotal: "+(total==null?"Please confirm prices":"KSh "+total.toLocaleString("en-KE")),"Customer: "+name,"Phone: "+phone,"Delivery location: "+location,date?"Preferred delivery date: "+date:"",deliveryInstructions?"Delivery instructions: "+deliveryInstructions:"",orderNotes?"Order preferences: "+orderNotes:"",lat!=null&&lng!=null?"Map pin: https://maps.google.com/?q="+lat+","+lng:"","Payment: "+paymentMethod,"Delivery fee: " + (window.MAVUNO_DELIVERY_ESTIMATE ? "Estimated KSh "+window.MAVUNO_DELIVERY_ESTIMATE.deliveryFee+" ("+window.MAVUNO_DELIVERY_ESTIMATE.roadDistanceKm+" road km)" : "Please confirm using the agreed road-distance rate.") + ""].filter(Boolean).join("\n");
   const config=window.MAVUNO_SUPABASE_CONFIG;
