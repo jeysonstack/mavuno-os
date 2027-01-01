@@ -145,6 +145,7 @@ function renderProducts(products) {
   };
   const renderGrid=(grid,list,empty)=>{
     if(!grid)return;
+    grid.classList.toggle("is-expanded",grid===mainGrid&&showAllProducts);
     grid.innerHTML=list.length?list.map(card).join(""):`<div class="loading-card">${empty}</div>`;
     grid.querySelectorAll("[data-add]").forEach(button=>button.addEventListener("click",()=>{
       const product=list.find(p=>String(p.id)===button.dataset.add);if(!product)return;
@@ -162,6 +163,7 @@ function renderProducts(products) {
     renderGrid(fruitGrid,fruitProducts.slice(0,8),"No fruits currently match your filters.");
     renderGrid(vegetableGrid,vegetableProducts.slice(0,8),"No vegetables currently match your filters.");
   }
+  document.querySelectorAll("[data-show-all]").forEach(link=>{link.textContent=showAllProducts?"Back to featured":"See all";link.setAttribute("aria-label",showAllProducts?"Return to featured produce":"See all "+(link.dataset.showAll==="fruits"?"fruits":link.dataset.showAll==="vegetables"?"vegetables":"produce"));});
   const count=$("catalogue-count");if(count)count.textContent=visibleProducts.length+" products";
 }
 function cartItemPrice(product,type,orderType) {
@@ -362,7 +364,7 @@ async function loadProducts(){
 }
 // Marketplace catalogue controls
 $("filter-toggle")?.addEventListener("click", () => {const sidebar=$("catalogue-sidebar");const open=sidebar?.classList.toggle("filters-open");$("filter-toggle")?.setAttribute("aria-expanded",String(Boolean(open)))});
-document.querySelectorAll("[data-show-all]").forEach(link=>link.addEventListener("click",e=>{e.preventDefault();showAllProducts=true;marketCategory=link.dataset.showAll==="fruits"?"Fruits":link.dataset.showAll==="vegetables"?"Vegetables":"All";syncActiveCategoryUI(marketCategory);renderProducts(activeProducts);document.getElementById("produce")?.scrollIntoView({behavior:"smooth",block:"start"})}));
+document.querySelectorAll("[data-show-all]").forEach(link=>link.addEventListener("click",e=>{e.preventDefault();if(showAllProducts){showAllProducts=false;marketCategory="All";marketSearch="";if(searchBox)searchBox.value="";marketPriceRanges=[];document.querySelectorAll("[data-price-filter]").forEach(input=>input.checked=false);}else{showAllProducts=true;marketCategory=link.dataset.showAll==="fruits"?"Fruits":link.dataset.showAll==="vegetables"?"Vegetables":"All";}syncActiveCategoryUI(marketCategory);renderProducts(activeProducts);document.getElementById("produce")?.scrollIntoView({behavior:"smooth",block:"start"})}));
 const searchBox = $("product-search");
 searchBox?.addEventListener("input", () => { marketSearch = searchBox.value.trim().toLowerCase(); renderProducts(activeProducts); });
 function syncActiveCategoryUI(category) {
