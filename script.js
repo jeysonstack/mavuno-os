@@ -229,6 +229,7 @@ document.addEventListener("keydown",e=>{
 $("cart-open").addEventListener("click",openCart);const mobileBasketButton=$("cart-open-mobile");if(mobileBasketButton)mobileBasketButton.addEventListener("click",openCart);$("cart-close").addEventListener("click",closeCart);$("cart-overlay").addEventListener("click",closeCart);
 $("checkout").addEventListener("click",async()=>{
   const entries=[...cart.values()]; if(!entries.length)return;
+  const formError=$("checkout-error");
   const orderType=$("order-type").value;
   const pricedEntries=entries.map(({product,quantity,type})=>({product,quantity,type,unitPrice:cartItemPrice(product,type,orderType)}));
   const unavailable=pricedEntries.some(item=>item.unitPrice==null);
@@ -237,7 +238,6 @@ $("checkout").addEventListener("click",async()=>{
   if(digits.length<9||digits.length>15){if(formError){formError.textContent="Please enter a valid phone number, including the country code if needed.";formError.hidden=false}$("customer-phone").focus();return}
   if(date&&date<new Date().toISOString().slice(0,10)){if(formError){formError.textContent="Please choose today or a future preferred delivery date.";formError.hidden=false}$("delivery-date").focus();return}
   const combinedInstructions=[deliveryInstructions,orderNotes?"Order preferences: "+orderNotes:""].filter(Boolean).join(" | ");
-  const formError=$("checkout-error");
   if(!name||!phone||!location){if(formError){formError.textContent="Please enter your name, phone number and delivery location.";formError.hidden=false}const missing=!name?$("customer-name"):!phone?$("customer-phone"):$("customer-location");if(missing)missing.focus();return}
   if(formError)formError.hidden=true;
   const signatureQuantity = orderType==="Retail" ? pricedEntries.filter(item=>item.type==="pack" && String(item.product.name||"").trim().toLowerCase()==="signature pack").reduce((sum,item)=>sum+item.quantity,0) : 0;
