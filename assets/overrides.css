@@ -522,3 +522,56 @@ body[data-mavuno-page="shop"] .catalogue-section-heading{margin-top:18px}
     flex:0 0 34px;
   }
 }
+
+
+/* Premium Mavuno Packs page refresh */
+.packs-section{background:#f5f2e9;color:#19382b}
+.packs-section>.section-heading{align-items:end;gap:28px;margin-bottom:26px}
+.packs-section>.section-heading h2{color:#153b2b;letter-spacing:-.035em}
+.packs-section .heading-note{max-width:390px;line-height:1.75;color:#667268}
+.packs-section .signature-offer{display:grid;gap:7px;margin:0 0 30px;padding:22px 26px;border:1px solid #d9c18e;border-radius:14px;background:linear-gradient(105deg,#173d2d,#214c38 70%,#2b5942);color:#fffaf0;box-shadow:0 12px 30px rgba(20,54,39,.10)}
+.packs-section .signature-offer-kicker{color:#e3ca91;letter-spacing:.18em}
+.packs-section .signature-offer strong{font-size:clamp(18px,2vw,25px)}
+.packs-section .signature-offer b{color:#f0d79e;font-size:clamp(22px,3vw,34px)}
+.packs-section .signature-offer p{max-width:650px;color:#e6e8df;font-size:13px}
+.packs-section .category-pages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 18px}
+.packs-section .category-choice{min-height:132px;border-radius:12px;overflow:hidden;box-shadow:0 8px 22px rgba(20,54,39,.08)}
+.packs-section .category-choice .category-copy strong{font:600 24px "Playfair Display",serif}
+.packs-section .pack-guidance{margin:0 0 34px;padding:18px 20px;border-left:3px solid #c7a76a;background:#fffdf8;border-radius:0 10px 10px 0}
+.packs-section .pack-guidance p{max-width:850px;line-height:1.7;color:#5f6b62}
+.packs-section .pack-guidance small{color:#788177;line-height:1.6}
+.packs-section .pack-type-grid{display:grid;grid-template-columns:1fr;gap:22px}
+.packs-section .pack-type-card{display:grid;grid-template-columns:minmax(190px,.72fr) minmax(0,2fr);gap:20px;padding:22px;border:1px solid #e5e0d4;border-radius:15px;background:#fffefa;box-shadow:0 8px 24px rgba(27,54,40,.045)}
+.packs-section .pack-type-intro{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:18px;border-radius:10px;background:#edf0e7}
+.packs-section .pack-type-intro .pack-number{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#173d2d;color:#f4e7c7;font-size:11px}
+.packs-section .pack-type-intro h3{margin:15px 0 8px;color:#173d2d;font:600 clamp(22px,2.2vw,29px) "Playfair Display",serif}
+.packs-section .pack-type-intro p{max-width:240px;color:#657267;font-size:12px;line-height:1.65}
+.packs-section .pack-size-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.packs-section .pack-card{position:relative;display:flex;min-width:0;min-height:250px;flex-direction:column;align-items:flex-start;padding:126px 14px 14px;overflow:hidden;border:1px solid #ece8de;border-radius:11px;background:#fff;box-shadow:0 4px 14px rgba(20,54,39,.045);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.packs-section .pack-card:hover{transform:translateY(-3px);border-color:#d3bd8b;box-shadow:0 12px 24px rgba(20,54,39,.10)}
+.packs-section .pack-card::before{position:absolute;inset:0 0 auto;height:112px;content:"";background-size:cover;background-position:center}
+.packs-section .pack-type-card:nth-child(1) .pack-card::before{background-image:url("https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?auto=format&fit=crop&w=700&q=80")}
+.packs-section .pack-type-card:nth-child(2) .pack-card::before{background-image:url("https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=700&q=80")}
+.packs-section .pack-type-card:nth-child(3) .pack-card::before{background-image:url("https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80")}
+.packs-section .pack-card .pack-number{position:absolute;top:122px;right:12px;color:#8a927f;font-size:9px;letter-spacing:.1em}
+.packs-section .pack-card h4{margin:0 0 7px;color:#183d2d;font:600 19px "Playfair Display",serif}
+.packs-section .pack-card .pack-price{margin-bottom:14px;color:#6c776d;font-size:11px;font-weight:600}
+.packs-section .pack-card .add-button{width:100%;min-height:40px;margin-top:auto;border:0;border-radius:6px;background:#173d2d;color:#fff;font-size:11px;font-weight:700;letter-spacing:.02em}
+.packs-section .pack-card .add-button:hover{background:#285b40}
+.packs-section .pack-card:nth-child(4){border-color:#d8c18f;background:#fffdf7}
+.packs-section .pack-card:nth-child(4)::after{position:absolute;top:9px;left:9px;content:"SIGNATURE";padding:5px 8px;border-radius:20px;background:#f0dfb8;color:#4c432e;font-size:8px;font-weight:800;letter-spacing:.1em}
+@media(max-width:900px){.packs-section .pack-type-card{grid-template-columns:1fr;gap:14px}.packs-section .pack-type-intro{padding:15px 17px}.packs-section .pack-type-intro h3{margin:9px 0 4px}.packs-section .pack-type-intro p{max-width:none}}
+@media(max-width:650px){
+.packs-section>.section-heading{display:block;margin-bottom:20px}.packs-section .heading-note{margin-top:12px}
+.packs-section .signature-offer{padding:17px 18px;margin-bottom:22px;gap:6px}
+.packs-section .category-pages{gap:8px}.packs-section .category-choice{min-height:96px;border-radius:8px}
+.packs-section .category-choice .category-copy strong{font-size:17px}.packs-section .category-choice .category-copy span{font-size:9px}
+.packs-section .pack-guidance{padding:14px;margin-bottom:22px}.packs-section .pack-type-card{padding:10px;border-radius:11px}
+.packs-section .pack-type-intro{padding:13px;border-radius:8px}.packs-section .pack-size-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.packs-section .pack-card{min-height:220px;padding:112px 11px 11px;border-radius:9px}
+.packs-section .pack-card::before{height:98px}.packs-section .pack-card .pack-number{top:104px;right:10px}
+.packs-section .pack-card h4{font-size:17px}.packs-section .pack-card .pack-price{font-size:10px;margin-bottom:10px}
+.packs-section .pack-card .add-button{min-height:38px;font-size:10px}
+}
+@media(max-width:380px){.packs-section .category-pages{grid-template-columns:1fr}.packs-section .category-choice{min-height:78px}}
+@media(prefers-reduced-motion:reduce){.packs-section .pack-card{transition:none}.packs-section .pack-card:hover{transform:none}}
