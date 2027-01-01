@@ -311,7 +311,7 @@ $("tracking-form")?.addEventListener("submit",async e=>{
   }catch(err){out.textContent=err.message||"Unable to check order."}finally{btn.disabled=false}
 });
 async function loadProducts(){
-  renderProducts(FALLBACK_PRODUCTS);
+  renderProducts([]);
   const config=window.MAVUNO_SUPABASE_CONFIG;
   if(window.supabase?.createClient && config?.url && config?.anonKey){
     try{
@@ -343,14 +343,10 @@ async function loadProducts(){
       return;
     }catch(error){console.warn("Live Mavuno catalogue unavailable.",error.message)}
   }
-  document.querySelectorAll("[data-pack]").forEach(button=>button.addEventListener("click",()=>{
-    const pack={id:"enquiry-"+slug(button.dataset.pack),name:button.dataset.pack+" Pack",unit:"pack",price:null,wholesale_price:null};
-    const key="pack:"+pack.id,current=cart.get(key);
-    cart.set(key,{product:pack,quantity:(current?.quantity||0)+1,type:"pack"});
-    renderCart();
-    button.textContent="Added ✓";button.disabled=true;
-    setTimeout(()=>{button.textContent="Add "+button.dataset.pack+" pack +";button.disabled=false;},900);
-  }));
+  const message="The live Mavuno catalogue is temporarily unavailable. Please try again shortly or contact our team.";
+  ["product-grid","fruit-grid","vegetable-grid"].forEach(id=>{const grid=$(id);if(grid)grid.innerHTML='<div class="loading-card">'+message+'</div>'});
+  const count=$("catalogue-count");if(count)count.textContent="Catalogue unavailable";
+  document.querySelectorAll("[data-pack]").forEach(button=>{button.disabled=true;button.setAttribute("aria-label","Pack ordering temporarily unavailable")});
 }
 // Marketplace catalogue controls
 $("filter-toggle")?.addEventListener("click", () => {const sidebar=$("catalogue-sidebar");const open=sidebar?.classList.toggle("filters-open");$("filter-toggle")?.setAttribute("aria-expanded",String(Boolean(open)))});
