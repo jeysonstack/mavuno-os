@@ -94,6 +94,7 @@ const whatsappUrl = message => {
 let marketCategory = ["Fruits","Vegetables","Herbs","Other"].includes(categoryFilter) ? categoryFilter : "All";
 let marketSearch = "";
 let marketPriceRanges = [];
+let showAllProducts = false;
 function productCategoryMatches(product, category) {
   const value = String(product.category || "").toLowerCase();
   const name = String(product.name || "").toLowerCase();
@@ -151,9 +152,16 @@ function renderProducts(products) {
       renderCart();showBasketToast(product.name+" added to your basket");button.textContent="✓ Added";button.classList.add("is-added");button.setAttribute("aria-label",product.name+" added to basket");button.disabled=true;setTimeout(()=>{button.textContent="+";button.classList.remove("is-added");button.setAttribute("aria-label","Add "+product.name+" to basket");button.disabled=false},1400);
     }));
   };
-  renderGrid(mainGrid,visibleProducts.slice(0,8),"No recommended produce matches your filters.");
-  renderGrid(fruitGrid,fruitProducts.slice(0,8),"No fruits currently match your filters.");
-  renderGrid(vegetableGrid,vegetableProducts.slice(0,8),"No vegetables currently match your filters.");
+  const catalogueHeading = document.querySelector(".catalogue-section-heading:not(.fruit-section-heading):not(.vegetable-section-heading) h2");
+  if (catalogueHeading) catalogueHeading.textContent = showAllProducts ? (marketCategory === "All" ? "All produce" : "All " + marketCategory.toLowerCase()) : "Recommended for you";
+  const showSections = !showAllProducts;
+  [fruitGrid, vegetableGrid].forEach(grid => { if (grid) grid.hidden = !showSections; });
+  document.querySelectorAll(".fruit-section-heading,.vegetable-section-heading").forEach(heading => { heading.hidden = !showSections; });
+  renderGrid(mainGrid,showAllProducts ? visibleProducts : visibleProducts.slice(0,8),showAllProducts ? "No products match your filters." : "No recommended produce matches your filters.");
+  if (showSections) {
+    renderGrid(fruitGrid,fruitProducts.slice(0,8),"No fruits currently match your filters.");
+    renderGrid(vegetableGrid,vegetableProducts.slice(0,8),"No vegetables currently match your filters.");
+  }
   const count=$("catalogue-count");if(count)count.textContent=visibleProducts.length+" products";
 }
 function cartItemPrice(product,type,orderType) {
@@ -354,7 +362,7 @@ async function loadProducts(){
 }
 // Marketplace catalogue controls
 $("filter-toggle")?.addEventListener("click", () => {const sidebar=$("catalogue-sidebar");const open=sidebar?.classList.toggle("filters-open");$("filter-toggle")?.setAttribute("aria-expanded",String(Boolean(open)))});
-document.querySelectorAll("[data-show-all]").forEach(link=>link.addEventListener("click",e=>{e.preventDefault();marketCategory=link.dataset.showAll==="fruits"?"Fruits":link.dataset.showAll==="vegetables"?"Vegetables":"All";syncActiveCategoryUI(marketCategory);renderProducts(activeProducts);document.getElementById("produce")?.scrollIntoView({behavior:"smooth",block:"start"})}));
+document.querySelectorAll("[data-show-all]").forEach(link=>link.addEventListener("click",e=>{e.preventDefault();showAllProducts=true;marketCategory=link.dataset.showAll==="fruits"?"Fruits":link.dataset.showAll==="vegetables"?"Vegetables":"All";syncActiveCategoryUI(marketCategory);renderProducts(activeProducts);document.getElementById("produce")?.scrollIntoView({behavior:"smooth",block:"start"})}));
 const searchBox = $("product-search");
 searchBox?.addEventListener("input", () => { marketSearch = searchBox.value.trim().toLowerCase(); renderProducts(activeProducts); });
 function syncActiveCategoryUI(category) {
@@ -365,6 +373,7 @@ function syncActiveCategoryUI(category) {
   });
 }
 document.querySelectorAll("[data-market-category]").forEach(button => button.addEventListener("click", () => {
+  showAllProducts = false;
   marketCategory = button.dataset.marketCategory || "All";
   document.querySelectorAll("[data-category-filter]").forEach(input => { input.checked = false; });
   syncActiveCategoryUI(marketCategory);
