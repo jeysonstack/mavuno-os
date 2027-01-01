@@ -1,0 +1,3 @@
+-- Purchase stock is already applied by the private.mh_purchase_stock trigger.
+-- This migration intentionally contains no additional stock trigger to avoid
+-- double-counting each purchase. Farm cost is calculated from mh_purchases.
